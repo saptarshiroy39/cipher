@@ -1,11 +1,11 @@
 <h1 align="center">
-  <img src="./frontend/public/logo.png" alt="🔑" width="64">
+  <img src="./frontend/public/logo.svg" alt="🔑" width="64">
   <br>
   <b>Cipher</b>
 </h1>
 
 <p align="center">
-  <a href="https://cipher.hirishi.in"><b>Cipher</b></a> is your all-in-one toolkit for classic cryptography. Built with a <a href="https://nextjs.org"><b>Next.js</b></a> frontend and a <a href="https://fastapi.tiangolo.com"><b>FastAPI</b></a> backend, it lets you <b>Encrypt</b>, <b>Decrypt</b>, run <b>Frequency Analysis Attacks</b>, and generate detailed <b>Reports</b> - all from a clean & modern interface.
+  <a href="https://cipher.saptarshiroy.com"><b>Cipher</b></a> is your all-in-one toolkit for classic cryptography. Built with a <a href="https://nextjs.org"><b>Next.js</b></a> frontend and a <a href="https://fastapi.tiangolo.com"><b>FastAPI</b></a> backend, it lets you <b>Encrypt</b>, <b>Decrypt</b>, run <b>Frequency Analysis Attacks</b>, and generate detailed <b>Reports</b> - all from a clean & modern interface.
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@
 
 Cipher uses a decoupled architecture with a **Next.js** frontend and a **FastAPI** backend, connected over REST with real-time **SSE streaming** for frequency analysis attacks. All 8 cipher implementations live in the modular `cipher/` Python package, each handling encrypt, decrypt, key generation, and (where applicable) attack logic independently.
 
-![Cipher](./frontend/public/Cipher.png)
+![Cipher](./frontend/public/cipher.png)
 
 ---
 
@@ -65,5 +65,5 @@ For detailed setup and usage instructions, refer to the respective README files:
 ---
 
 <p align="center">
-  Made with 🔑 by <a href="https://hirishi.in">Saptarshi Roy</a> & <a href="https://itskdhere.com">Krishnendu Das</a>
+  Made with 🔑 by <a href="https://saptarshiroy.com">Saptarshi Roy</a> & <a href="https://itskdhere.com">Krishnendu Das</a>
 </p>

@@ -10,7 +10,7 @@ short_description: Cryptography Toolkit
 ---
 
 <h1 align="center">
-  <img src="./app/static/logo.png" alt="🔑" width="64">
+  <img src="./app/static/logo.svg" alt="🔑" width="64">
   <br>
   <b>Cipher (Backend)</b>
 </h1>

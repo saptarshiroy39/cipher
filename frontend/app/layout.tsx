@@ -7,6 +7,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSerif } from "geist/font/serif";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 import { cn } from "@/lib/cn";
 
@@ -22,15 +23,15 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cipher.hirishi.in"),
+  metadataBase: new URL("https://cipher.saptarshiroy.com"),
   title: "Cipher",
   description:
     "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack & Generate Report with ease.",
   applicationName: "Cipher",
   keywords: [
     "Cipher",
-    "cipher.hirishi.in",
-    "https://cipher.hirishi.in",
+    "cipher.saptarshiroy.com",
+    "https://cipher.saptarshiroy.com",
     "Cryptography",
     "Encryption",
     "Decryption",
@@ -47,14 +48,13 @@ export const metadata: Metadata = {
     "RC5",
     "Saptarshi Roy",
     "saptarshiroy39",
-    "hirishi",
-    "hirishi.in",
-    "https://hirishi.in",
+    "saptarshiroy.com",
+    "https://saptarshiroy.com",
   ],
   robots: "index, follow",
   creator: "Saptarshi Roy",
   authors: [
-    { name: "Saptarshi Roy", url: "https://hirishi.in" },
+    { name: "Saptarshi Roy", url: "https://saptarshiroy.com" },
     { name: "Krishnendu Das", url: "https://itskdhere.com" },
   ],
 
@@ -62,11 +62,11 @@ export const metadata: Metadata = {
     title: "Cipher",
     description:
       "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack & Generate Report with ease.",
-    url: "https://cipher.hirishi.in",
+    url: "https://cipher.saptarshiroy.com",
     siteName: "Cipher",
     images: [
       {
-        url: "https://cipher.hirishi.in/OG.png",
+        url: "https://cipher.saptarshiroy.com/OG.png",
         width: 1200,
         height: 630,
         alt: "Cipher",
@@ -81,19 +81,19 @@ export const metadata: Metadata = {
     title: "Cipher",
     description:
       "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack & Generate Report with ease.",
-    images: ["https://cipher.hirishi.in/OG.png"],
+    images: ["https://cipher.saptarshiroy.com/OG.png"],
     site: "@saptarshiroy39",
     creator: "@saptarshiroy39",
   },
 
   icons: {
     icon: "/favicon.ico",
-    shortcut: "/logo.png",
-    apple: "/logo.png",
+    shortcut: "/favicon.ico",
+    apple: "/favicon.ico",
   },
 
   alternates: {
-    canonical: "https://cipher.hirishi.in",
+    canonical: "https://cipher.saptarshiroy.com",
   },
 };
 
@@ -121,11 +121,13 @@ export default function RootLayout({
           disableTransitionOnChange
           enableColorScheme
         >
-          <Toaster>
-            <div className="relative min-h-screen w-full flex flex-col">
-              {children}
-            </div>
-          </Toaster>
+          <TooltipProvider>
+            <Toaster>
+              <div className="relative min-h-screen w-full flex flex-col">
+                {children}
+              </div>
+            </Toaster>
+          </TooltipProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

@@ -11,6 +11,11 @@ import {
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { truncateFilename } from "@/components/FileSelector";
 import { formatBytes } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/cn";
@@ -115,16 +120,21 @@ export default function DownloadSummary({
                   <span className="truncate max-w-[160px] sm:max-w-[280px] md:max-w-xs">
                     {keyValue}
                   </span>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
-                    className="size-6 p-1 hover:bg-muted shrink-0"
-                    onClick={handleCopyKey}
-                    aria-label="Copy key to clipboard"
-                  >
-                    <IconCopy className="size-3.5" aria-hidden="true" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <Button
+                        type="button"
+                        size="icon-xs"
+                        variant="ghost"
+                        className="size-6 p-1 hover:bg-muted shrink-0"
+                        onClick={handleCopyKey}
+                        aria-label="Copy key to clipboard"
+                      >
+                        <IconCopy className="size-3.5" aria-hidden="true" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Copy key</TooltipContent>
+                  </Tooltip>
                 </span>
               }
             />
@@ -153,16 +163,21 @@ export default function DownloadSummary({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr gap-4 w-full">
         {downloadFiles.map((dlFile) => (
-          <Button
-            type="button"
-            key={dlFile.filename}
-            title={dlFile.filename}
-            className="w-full min-w-0 leading-none"
-            onClick={() => triggerFileDownload(dlFile)}
-          >
-            <IconDownload className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{truncateFilename(dlFile.filename)}</span>
-          </Button>
+          <Tooltip key={dlFile.filename}>
+            <TooltipTrigger>
+              <Button
+                type="button"
+                className="w-full min-w-0 leading-none"
+                onClick={() => triggerFileDownload(dlFile)}
+              >
+                <IconDownload className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {truncateFilename(dlFile.filename)}
+                </span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{dlFile.filename}</TooltipContent>
+          </Tooltip>
         ))}
 
         <Button

@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { formatBytes, useTxtFileInput } from "@/hooks/use-file-upload";
-import { cn } from "@/lib/cn";
 import { formatTextStats, getTextStats } from "@/lib/text-stats";
 import { IconFilePlus, IconFileTypeTxt } from "@tabler/icons-react";
 import { toast } from "@/components/ui/toast";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export type State = "idle" | "processing" | "done";
 
@@ -20,16 +24,14 @@ export function truncateFilename(name: string): string {
 }
 
 export default function FileSelector({
-  className,
   titleText,
-  label = "UPLOAD",
+  label,
   state,
   file,
   onFileChange,
 }: {
-  className?: string;
-  titleText?: string;
-  label?: string;
+  titleText: string;
+  label: string;
   state: State;
   file: File | null;
   onFileChange: (file: File | null) => void;
@@ -78,7 +80,7 @@ export default function FileSelector({
   const isLocked = state === "processing" || state === "done";
 
   return (
-    <div className={cn("flex flex-col gap-3 w-full", className)}>
+    <div className="flex flex-col gap-3 w-full">
       <div className="flex items-center justify-between px-1">
         <span className="font-sans text-xs font-semibold tracking-wide uppercase leading-relaxed text-foreground">
           {label}
@@ -125,7 +127,7 @@ export default function FileSelector({
                 <IconFilePlus className="size-6 opacity-60" />
               </div>
               <p className="mb-1 font-serif text-lg sm:text-xl font-normal">
-                {titleText || "Add File"}
+                {titleText}
               </p>
               <p className="mb-2 text-sm text-muted-foreground">
                 Drag & Drop / Click to browse file
@@ -150,12 +152,14 @@ export default function FileSelector({
                 <IconFileTypeTxt className="size-6 opacity-60" />
               </div>
 
-              <p
-                className="mb-1 text-base sm:text-lg font-medium text-foreground max-w-full sm:max-w-sm truncate"
-                title={file.name}
-              >
-                {truncateFilename(file.name)}
-              </p>
+              <Tooltip>
+                <TooltipTrigger>
+                  <p className="mb-1 text-base sm:text-lg font-medium text-foreground max-w-full sm:max-w-sm truncate">
+                    {truncateFilename(file.name)}
+                  </p>
+                </TooltipTrigger>
+                <TooltipContent>{file.name}</TooltipContent>
+              </Tooltip>
               <p className="mb-2 text-sm text-muted-foreground">
                 {formatBytes(file.size)}
               </p>

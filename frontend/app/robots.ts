@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [],
     },
-    sitemap: "https://cipher.hirishi.in/sitemap.xml",
+    sitemap: "https://cipher.saptarshiroy.com/sitemap.xml",
   };
 }

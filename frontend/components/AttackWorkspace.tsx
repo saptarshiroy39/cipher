@@ -244,7 +244,6 @@ export default function AttackWorkspace() {
                   file={file}
                   onFileChange={handleFileChange}
                   state={state}
-                  className="w-full"
                 />
               ) : (
                 <DirectTextInput

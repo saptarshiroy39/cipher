@@ -256,7 +256,6 @@ export default function ReportWorkspace() {
                     file={originalFile}
                     onFileChange={handleOriginalFileChange}
                     state={state}
-                    className="w-full"
                   />
                   <FileSelector
                     titleText="Add Recovered File"
@@ -264,7 +263,6 @@ export default function ReportWorkspace() {
                     file={attackedFile}
                     onFileChange={handleAttackedFileChange}
                     state={state}
-                    className="w-full"
                   />
                 </>
               ) : (

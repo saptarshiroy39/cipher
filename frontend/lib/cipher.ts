@@ -16,6 +16,10 @@ export const CIPHER_METHODS = [
   { value: "rc5", label: "RC5" },
 ] as const;
 
+export const SUPPORTED_CIPHERS = CIPHER_METHODS.map(({ label }) =>
+  label.replace(" Cipher", ""),
+);
+
 export const ATTACK_CIPHER_METHODS = CIPHER_METHODS.filter((m) =>
   ["caesar", "permute", "vigenere", "hill"].includes(m.value),
 );

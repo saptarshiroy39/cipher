@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="./public/logo.png" alt="🔑" width="64">
+  <img src="./public/logo.svg" alt="🔑" width="64">
   <br>
   <b>Cipher (Frontend)</b>
 </h1>

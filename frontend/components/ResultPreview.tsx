@@ -18,12 +18,10 @@ export default function ResultPreview({
   title,
   content,
   defaultWrap = true,
-  className,
 }: {
   title: string;
   content: string;
   defaultWrap?: boolean;
-  className?: string;
 }) {
   const [wrapped, setWrapped] = useState(defaultWrap);
 
@@ -40,7 +38,7 @@ export default function ResultPreview({
   };
 
   return (
-    <div className={cn("flex flex-col gap-3 w-full", className)}>
+    <div className="flex flex-col gap-3 w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 w-full px-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-sans text-xs font-semibold tracking-wide uppercase leading-relaxed text-foreground">

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-export type BarTone = "primary" | "success" | "destructive";
+type BarTone = "primary" | "success" | "destructive";
 
 const fills: Record<BarTone, string> = {
   primary: "bg-primary",
@@ -11,7 +11,7 @@ const fills: Record<BarTone, string> = {
 const STRIPES =
   "repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.16) 0 3px, transparent 3px 7px)";
 
-export type ProgressBarProps = Omit<React.ComponentProps<"div">, "role"> & {
+type ProgressBarProps = Omit<React.ComponentProps<"div">, "role"> & {
   value: number;
   max?: number;
   tone?: BarTone;

@@ -319,7 +319,6 @@ export default function CipherWorkspace({
                   file={formState.file}
                   onFileChange={handleFileChange}
                   state={state}
-                  className="w-full"
                 />
               ) : (
                 <DirectTextInput

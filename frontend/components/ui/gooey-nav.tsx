@@ -41,7 +41,7 @@ type NavItem = {
 
 export type GooeyNavItem = NavItem;
 
-export type GooeyNavProps = Omit<ComponentProps<"nav">, "onChange"> & {
+type GooeyNavProps = Omit<ComponentProps<"nav">, "onChange"> & {
   items: GooeyNavItem[];
   value: number;
   onChange: (index: number) => void;

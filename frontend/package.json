@@ -13,7 +13,9 @@
   "dependencies": {
     "@animate-ui/react": "^2.5.2",
     "@base-ui/react": "^1.10.0",
+    "@floating-ui/react": "^0.27.20",
     "@tabler/icons-react": "^3.37.1",
+    "@thesvg/react": "^4.1.12",
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^2.0.0",
     "class-variance-authority": "^0.7.1",

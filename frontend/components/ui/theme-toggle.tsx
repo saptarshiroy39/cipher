@@ -14,14 +14,6 @@ import {
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/cn";
 
-interface ThemeToggleProps extends Omit<
-  ComponentPropsWithoutRef<"button">,
-  "children" | "onClick"
-> {
-  iconClassName?: string;
-  duration?: number;
-}
-
 const BLUR_TRANSITION = { duration: 0.2, ease: "easeInOut" } as const;
 const SWAP_BLUR = "blur(8px)";
 
@@ -197,21 +189,35 @@ function useThemeToggle(
 
 export function ThemeToggle({
   className,
-  iconClassName,
-  duration = 400,
+  onClick,
+  ref,
   ...rest
-}: ThemeToggleProps) {
+}: Omit<ComponentPropsWithoutRef<"button">, "children"> & {
+  ref?: React.Ref<HTMLButtonElement>;
+}) {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const { isDark, mounted, toggle } = useThemeToggle(buttonRef, duration);
+  const { isDark, mounted, toggle } = useThemeToggle(buttonRef);
+
+  const setRefs = useCallback(
+    (node: HTMLButtonElement | null) => {
+      buttonRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
 
   return (
     <button
-      ref={buttonRef}
+      ref={setRefs}
       type="button"
       aria-label={
         mounted && isDark ? "Switch to light mode" : "Switch to dark mode"
       }
-      onClick={toggle}
+      onClick={(e) => {
+        onClick?.(e);
+        toggle();
+      }}
       className={cn(
         "flex size-8 shrink-0 aspect-square items-center justify-center rounded-full bg-foreground/10 hover:bg-foreground/15 backdrop-blur-md p-0 transition-colors cursor-pointer",
         className,
@@ -231,31 +237,15 @@ export function ThemeToggle({
               className="col-start-1 row-start-1 inline-flex items-center justify-center will-change-[opacity,filter,transform]"
             >
               {isDark ? (
-                <IconSun
-                  size={18}
-                  className={cn(
-                    "transition-transform duration-200",
-                    iconClassName,
-                  )}
-                />
+                <IconSun size={18} className="transition-transform duration-200" />
               ) : (
-                <IconMoon
-                  size={18}
-                  className={cn(
-                    "transition-transform duration-200",
-                    iconClassName,
-                  )}
-                />
+                <IconMoon size={18} className="transition-transform duration-200" />
               )}
             </motion.span>
           </AnimatePresence>
         </span>
       ) : (
-        <IconSun
-          size={18}
-          className={cn("opacity-0", iconClassName)}
-          aria-hidden="true"
-        />
+        <IconSun size={18} className="opacity-0" aria-hidden="true" />
       )}
     </button>
   );

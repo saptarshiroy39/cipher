@@ -8,13 +8,9 @@ const DEFAULT_CHARACTER_SET = Object.freeze("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("
 export function HyperText({
   children,
   className,
-  duration = 300,
-  as: Component = "span",
 }: {
   children: string;
   className?: string;
-  duration?: number;
-  as?: React.ElementType;
 }) {
   const [displayText, setDisplayText] = useState<string[]>(() =>
     children.split(""),
@@ -28,7 +24,7 @@ export function HyperText({
     let animationFrameId: number;
 
     const animate = (currentTime: number) => {
-      if (currentTime - startTime < duration) {
+      if (currentTime - startTime < 300) {
         setDisplayText(
           children
             .split("")
@@ -49,10 +45,10 @@ export function HyperText({
 
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [children, duration, isAnimating]);
+  }, [children, isAnimating]);
 
   return (
-    <Component
+    <span
       className={cn("overflow-hidden", className)}
       onMouseEnter={() => {
         if (!isAnimating) setIsAnimating(true);
@@ -63,6 +59,6 @@ export function HyperText({
           {letter}
         </span>
       ))}
-    </Component>
+    </span>
   );
 }
