@@ -1,55 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, type MotionProps } from "motion/react";
-
 import { cn } from "@/lib/cn";
 
-type CharacterSet = string[] | readonly string[];
-
-interface HyperTextProps extends MotionProps {
-  /** The text content to be animated */
-  children: string;
-  /** Optional className for styling */
-  className?: string;
-  /** Duration of the animation in milliseconds */
-  duration?: number;
-  /** Component to render as - defaults to div */
-  as?: React.ElementType;
-  /** Custom character set for scramble effect. Defaults to uppercase alphabet */
-  characterSet?: CharacterSet;
-}
-
-const DEFAULT_CHARACTER_SET = Object.freeze(
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
-) as readonly string[];
-
-const getRandomInt = (max: number): number => Math.floor(Math.random() * max);
+const DEFAULT_CHARACTER_SET = Object.freeze("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
 
 export function HyperText({
   children,
   className,
   duration = 300,
-  as: Component = "div",
-  characterSet = DEFAULT_CHARACTER_SET,
-  ...props
-}: HyperTextProps) {
-  const MotionComponent = (
-    typeof Component === "string" && Component in motion
-      ? motion[Component as keyof typeof motion]
-      : motion.div
-  ) as typeof motion.div;
-
+  as: Component = "span",
+}: {
+  children: string;
+  className?: string;
+  duration?: number;
+  as?: React.ElementType;
+}) {
   const [displayText, setDisplayText] = useState<string[]>(() =>
     children.split(""),
   );
   const [isAnimating, setIsAnimating] = useState(true);
-
-  const handleAnimationTrigger = () => {
-    if (!isAnimating) {
-      setIsAnimating(true);
-    }
-  };
 
   useEffect(() => {
     if (!isAnimating) return;
@@ -58,44 +28,41 @@ export function HyperText({
     let animationFrameId: number;
 
     const animate = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-
-      if (progress < 1) {
-        // All letters scramble randomly for the full duration
+      if (currentTime - startTime < duration) {
         setDisplayText(
           children
             .split("")
             .map((letter) =>
               letter === " "
                 ? letter
-                : (characterSet[getRandomInt(characterSet.length)] ?? letter),
+                : (DEFAULT_CHARACTER_SET[
+                    Math.floor(Math.random() * DEFAULT_CHARACTER_SET.length)
+                  ] ?? letter),
             ),
         );
         animationFrameId = requestAnimationFrame(animate);
       } else {
-        // Snap all letters to correct value at the very end
         setDisplayText(children.split(""));
         setIsAnimating(false);
       }
     };
 
     animationFrameId = requestAnimationFrame(animate);
-
     return () => cancelAnimationFrame(animationFrameId);
-  }, [children, duration, isAnimating, characterSet]);
+  }, [children, duration, isAnimating]);
 
   return (
-    <MotionComponent
+    <Component
       className={cn("overflow-hidden", className)}
-      onMouseEnter={handleAnimationTrigger}
-      {...props}
+      onMouseEnter={() => {
+        if (!isAnimating) setIsAnimating(true);
+      }}
     >
       {displayText.map((letter, index) => (
-        <motion.span key={index} className={cn(letter === " " ? "w-3" : "")}>
+        <span key={index} className={letter === " " ? "w-3 inline-block" : undefined}>
           {letter}
-        </motion.span>
+        </span>
       ))}
-    </MotionComponent>
+    </Component>
   );
 }

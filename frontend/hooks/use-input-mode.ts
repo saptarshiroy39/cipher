@@ -20,7 +20,7 @@ export function useInputMode(
       if (state === "processing" || newMode === inputMode) return;
       setInputMode(newMode);
       onClearInputs();
-      if (state === "done" || state === "error") {
+      if (state === "done") {
         onClearResult();
       }
     },

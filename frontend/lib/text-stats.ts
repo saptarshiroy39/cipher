@@ -1,7 +1,7 @@
 /**
  * Format a numeric count with proper English singular/plural unit labels.
  */
-export function formatCount(count: number, singular: string): string {
+function formatCount(count: number, singular: string): string {
   return `${count.toLocaleString()} ${singular}${count === 1 ? "" : "s"}`;
 }
 

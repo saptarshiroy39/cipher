@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import {
-  IconCheck,
   IconCopy,
   IconTextWrap,
   IconTextWrapDisabled,
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { formatTextStats, getTextStats } from "@/lib/text-stats";
 
@@ -25,7 +25,6 @@ export default function ResultPreview({
   defaultWrap?: boolean;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
   const [wrapped, setWrapped] = useState(defaultWrap);
 
   const stats = useMemo(() => getTextStats(content), [content]);
@@ -34,10 +33,9 @@ export default function ResultPreview({
     if (!content) return;
     try {
       await navigator.clipboard.writeText(content);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      toast.add({ title: "Copied to clipboard", type: "success" });
     } catch {
-      // Ignore clipboard write denials cleanly
+      toast.add({ title: "Failed to copy output", type: "error" });
     }
   };
 
@@ -76,27 +74,15 @@ export default function ResultPreview({
             disabled={!content}
             className="px-3"
           >
-            {copied ? (
-              <>
-                <IconCheck
-                  className="size-3.5 text-success"
-                  aria-hidden="true"
-                />
-                COPIED
-              </>
-            ) : (
-              <>
-                <IconCopy className="size-3.5" aria-hidden="true" />
-                COPY
-              </>
-            )}
+            <IconCopy className="size-3.5" aria-hidden="true" />
+            COPY
           </Button>
         </div>
       </div>
 
       <div
         className={cn(
-          "relative w-full h-[300px] sm:h-[380px] md:h-[440px] rounded-lg border border-input bg-card p-4 md:p-6 overflow-auto font-mono text-xs md:text-sm leading-relaxed select-all",
+          "relative w-full h-[300px] sm:h-[380px] md:h-[440px] rounded-lg bg-foreground/5 p-4 md:p-6 overflow-auto font-mono text-xs md:text-sm leading-relaxed select-all backdrop-blur-md",
           wrapped ? "whitespace-pre-wrap break-words" : "whitespace-pre",
         )}
       >

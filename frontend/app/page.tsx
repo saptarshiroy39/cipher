@@ -47,7 +47,7 @@ export default function Home() {
 
   return (
     <>
-      <Header animation />
+      <Header />
       <main className="flex flex-col justify-evenly items-center gap-6 md:gap-8 px-4 sm:px-6 py-4 md:py-6 min-h-[calc(100vh-9rem)] w-full">
         <div className="flex flex-col justify-center items-center gap-4 text-center max-w-6xl">
           <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight leading-tight">
@@ -69,12 +69,7 @@ export default function Home() {
                 {index > 0 && (
                   <span className="text-muted-foreground select-none">•</span>
                 )}
-                <Badge
-                  variant="secondary"
-                  className="text-xs font-medium border-border rounded-sm px-2 py-0.5 text-primary bg-card"
-                >
-                  {cipher}
-                </Badge>
+                <Badge>{cipher}</Badge>
               </Fragment>
             ))}
           </h2>

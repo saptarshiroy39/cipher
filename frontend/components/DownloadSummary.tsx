@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, type ComponentType, type ReactNode } from "react";
+import { type ComponentType, type ReactNode } from "react";
 import {
-  IconCheck,
   IconClock,
   IconCopy,
   IconDownload,
@@ -11,6 +10,7 @@ import {
   IconReload,
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { truncateFilename } from "@/components/FileSelector";
 import { formatBytes } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/cn";
@@ -69,16 +69,13 @@ export default function DownloadSummary({
   resetLabel: string;
   onReset: () => void;
 }) {
-  const [keyCopied, setKeyCopied] = useState(false);
-
   const handleCopyKey = async () => {
     if (!keyValue) return;
     try {
       await navigator.clipboard.writeText(keyValue);
-      setKeyCopied(true);
-      setTimeout(() => setKeyCopied(false), 2000);
+      toast.add({ title: "Key copied to clipboard", type: "success" });
     } catch {
-      // Ignore clipboard write denials cleanly
+      toast.add({ title: "Failed to copy key", type: "error" });
     }
   };
 
@@ -126,14 +123,7 @@ export default function DownloadSummary({
                     onClick={handleCopyKey}
                     aria-label="Copy key to clipboard"
                   >
-                    {keyCopied ? (
-                      <IconCheck
-                        className="size-3.5 text-success"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <IconCopy className="size-3.5" aria-hidden="true" />
-                    )}
+                    <IconCopy className="size-3.5" aria-hidden="true" />
                   </Button>
                 </span>
               }
@@ -168,7 +158,7 @@ export default function DownloadSummary({
             key={dlFile.filename}
             title={dlFile.filename}
             className="w-full min-w-0 leading-none"
-            onClick={() => triggerFileDownload(dlFile.url, dlFile.filename)}
+            onClick={() => triggerFileDownload(dlFile)}
           >
             <IconDownload className="size-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{truncateFilename(dlFile.filename)}</span>

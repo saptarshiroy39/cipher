@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { MorphingText } from "@/components/ui/morphing-text";
-import { IconHome } from "@tabler/icons-react";
 
 export default function NotFound() {
   return (
@@ -14,17 +13,9 @@ export default function NotFound() {
       <div className="w-full max-w-xl py-6">
         <MorphingText texts={["404", "Not Found"]} className="text-primary" />
       </div>
-      <Button
-        size="lg"
-        variant="default"
-        className="mt-6 text-sm md:text-base"
-        asChild
-      >
-        <Link href="/">
-          <IconHome className="size-5" aria-hidden="true" />
-          RETURN HOME
-        </Link>
-      </Button>
+      <Link href="/" className="mt-6">
+        <InteractiveHoverButton>Return Home</InteractiveHoverButton>
+      </Link>
     </main>
   );
 }

@@ -1,5 +1,5 @@
 export type DownloadFile = {
-  url: string;
+  content: string;
   filename: string;
   size: number;
   label: string;
@@ -37,6 +37,19 @@ export function createTextInputFile(
 ): File | null {
   if (text.trim().length === 0) return null;
   return new File([text], filename, { type: "text/plain" });
+}
+
+export function makeDownloadFile(
+  content: string,
+  filename: string,
+  label: string,
+): DownloadFile {
+  return {
+    content,
+    filename,
+    size: new Blob([content]).size,
+    label,
+  };
 }
 
 export function formatCipherKey(rawKey: unknown): string {
@@ -103,15 +116,28 @@ export function inferHexKeyParams(keyVal: string): {
   return inferred;
 }
 
-export function triggerFileDownload(url: string, filename: string): void {
+/**
+ * Validates and serializes a 2x2 Hill cipher key matrix string for the API.
+ */
+export function serializeHillKey(raw: string): string {
+  let matrix: unknown;
+  try {
+    matrix = JSON.parse(raw);
+  } catch {
+    throw new Error("Invalid Hill cipher key. Expected JSON 2x2 matrix.");
+  }
+  return JSON.stringify({ size: 2, matrix });
+}
+
+export function triggerFileDownload(file: DownloadFile): void {
+  const url = URL.createObjectURL(
+    new Blob([file.content], { type: "text/plain" }),
+  );
   const link = document.createElement("a");
   link.href = url;
-  link.setAttribute("download", filename);
+  link.setAttribute("download", file.filename);
   document.body.appendChild(link);
   link.click();
   link.remove();
-}
-
-export function revokeDownloadUrls(files: { url: string }[]): void {
-  files.forEach((f) => window.URL.revokeObjectURL(f.url));
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }

@@ -38,7 +38,7 @@ export default function DirectTextInput({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         placeholder={placeholder}
-        className="h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] resize-y bg-card font-mono text-base md:text-sm"
+        className="h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] resize-y border-0 bg-foreground/5 font-mono text-base md:text-sm shadow-none backdrop-blur-md"
       />
     </div>
   );

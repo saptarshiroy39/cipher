@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatBytes, useFileUpload } from "@/hooks/use-file-upload";
+import { formatBytes, useTxtFileInput } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/cn";
 import { formatTextStats, getTextStats } from "@/lib/text-stats";
-import {
-  IconFilePlus,
-  IconFileTypeTxt,
-  IconAlertCircle,
-} from "@tabler/icons-react";
+import { IconFilePlus, IconFileTypeTxt } from "@tabler/icons-react";
+import { toast } from "@/components/ui/toast";
 
-export type State = "idle" | "processing" | "done" | "error";
+export type State = "idle" | "processing" | "done";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MiB
 
@@ -27,53 +24,47 @@ export default function FileSelector({
   titleText,
   label = "UPLOAD",
   state,
-  setFile,
-  onClearFilesReady,
+  file,
+  onFileChange,
 }: {
   className?: string;
   titleText?: string;
   label?: string;
   state: State;
-  setFile: (file: File | null) => void;
-  onClearFilesReady?: (clearFiles: () => void) => void;
+  file: File | null;
+  onFileChange: (file: File | null) => void;
 }) {
-  const [
-    { files, isDragging, errors },
-    {
-      handleDragEnter,
-      handleDragLeave,
-      handleDragOver,
-      handleDrop,
-      openFileDialog,
-      clearFiles,
-      getInputProps,
-    },
-  ] = useFileUpload({
-    accept: "text/plain",
-    maxSize: MAX_FILE_SIZE,
-  });
+  const handleFileError = (message: string) => {
+    toast.add({ title: message, type: "error" });
+  };
 
-  const selectedFile =
-    files.length > 0 && files[0]?.file instanceof File ? files[0].file : null;
+  const {
+    inputRef,
+    isDragging,
+    handleDragEnter,
+    handleDragLeave,
+    handleDragOver,
+    handleDrop,
+    onChange,
+    openFileDialog,
+    clearInput,
+  } = useTxtFileInput(MAX_FILE_SIZE, onFileChange, handleFileError);
 
   const [fileStats, setFileStats] = useState<{
-    chars: number;
-    words: number;
-    lines: number;
+    file: File;
+    stats: { chars: number; words: number; lines: number };
   } | null>(null);
 
   useEffect(() => {
-    setFile(selectedFile);
-  }, [selectedFile, setFile]);
-
-  useEffect(() => {
-    if (!selectedFile) return;
+    if (!file) {
+      clearInput();
+      return;
+    }
     let cancelled = false;
-    selectedFile
+    file
       .text()
       .then((text) => {
-        if (cancelled) return;
-        setFileStats(getTextStats(text));
+        if (!cancelled) setFileStats({ file, stats: getTextStats(text) });
       })
       .catch(() => {
         if (!cancelled) setFileStats(null);
@@ -81,14 +72,9 @@ export default function FileSelector({
     return () => {
       cancelled = true;
     };
-  }, [selectedFile]);
+  }, [file, clearInput]);
 
-  useEffect(() => {
-    if (onClearFilesReady) {
-      onClearFilesReady(clearFiles);
-    }
-  }, [onClearFilesReady, clearFiles]);
-
+  const activeStats = file && fileStats?.file === file ? fileStats.stats : null;
   const isLocked = state === "processing" || state === "done";
 
   return (
@@ -101,13 +87,16 @@ export default function FileSelector({
 
       <div className="relative w-full">
         <input
-          {...getInputProps()}
+          ref={inputRef}
+          type="file"
+          accept=".txt,text/plain"
+          onChange={onChange}
           className="sr-only"
           aria-label="Select file"
           disabled={isLocked}
         />
 
-        {!selectedFile ? (
+        {!file ? (
           <div
             role="button"
             tabIndex={!isLocked ? 0 : -1}
@@ -126,7 +115,7 @@ export default function FileSelector({
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-            className="flex h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] w-full flex-col items-center justify-center rounded-lg border border-dashed border-input bg-card/50 p-6 transition-colors hover:cursor-cell hover:bg-accent/50 aria-disabled:pointer-events-none aria-disabled:opacity-50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none data-[dragging=true]:bg-accent/50"
+            className="flex h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] w-full flex-col items-center justify-center rounded-lg border border-dashed border-foreground/15 bg-foreground/5 p-6 backdrop-blur-md transition-colors hover:cursor-cell hover:bg-foreground/10 aria-disabled:pointer-events-none aria-disabled:opacity-50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none data-[dragging=true]:bg-foreground/10"
           >
             <div className="flex flex-col items-center justify-center text-center">
               <div
@@ -151,7 +140,7 @@ export default function FileSelector({
         ) : (
           <div
             role="region"
-            className="relative flex h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] w-full flex-col items-center justify-center rounded-lg border border-input bg-card p-6 text-center"
+            className="relative flex h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] w-full flex-col items-center justify-center rounded-lg bg-foreground/5 p-6 text-center backdrop-blur-md"
           >
             <div className="flex flex-col items-center justify-center text-center max-w-full px-4">
               <div
@@ -163,31 +152,22 @@ export default function FileSelector({
 
               <p
                 className="mb-1 text-base sm:text-lg font-medium text-foreground max-w-full sm:max-w-sm truncate"
-                title={selectedFile.name}
+                title={file.name}
               >
-                {truncateFilename(selectedFile.name)}
+                {truncateFilename(file.name)}
               </p>
               <p className="mb-2 text-sm text-muted-foreground">
-                {formatBytes(selectedFile.size)}
+                {formatBytes(file.size)}
               </p>
-              {fileStats && (
+              {activeStats && (
                 <p className="text-xs text-muted-foreground">
-                  {formatTextStats(fileStats)}
+                  {formatTextStats(activeStats)}
                 </p>
               )}
             </div>
           </div>
         )}
 
-        {errors.length > 0 && (
-          <p
-            className="mt-2 flex items-center gap-1.5 px-1 text-xs text-destructive"
-            role="alert"
-          >
-            <IconAlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-            <span>{errors[0]}</span>
-          </p>
-        )}
       </div>
     </div>
   );

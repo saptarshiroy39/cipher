@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Metadata, Viewport } from "next";
@@ -5,14 +6,16 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { GeistSerif } from "geist/font/serif";
 import { ThemeProvider } from "@/components/theme-provider";
-import Figlet from "@/components/Figlet";
+import { Toaster } from "@/components/ui/toast";
 import "./globals.css";
 import { cn } from "@/lib/cn";
 
+const Figlet = dynamic(() => import("@/components/Figlet"));
+
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f6f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0d0b" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -118,9 +121,11 @@ export default function RootLayout({
           disableTransitionOnChange
           enableColorScheme
         >
-          <div className="relative min-h-screen w-full flex flex-col">
-            {children}
-          </div>
+          <Toaster>
+            <div className="relative min-h-screen w-full flex flex-col">
+              {children}
+            </div>
+          </Toaster>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

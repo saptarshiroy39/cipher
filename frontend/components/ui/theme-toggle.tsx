@@ -213,7 +213,7 @@ export function ThemeToggle({
       }
       onClick={toggle}
       className={cn(
-        "flex size-8 shrink-0 aspect-square items-center justify-center rounded-full border border-border bg-accent hover:bg-accent/70 p-0 transition-colors cursor-pointer",
+        "flex size-8 shrink-0 aspect-square items-center justify-center rounded-full bg-foreground/10 hover:bg-foreground/15 backdrop-blur-md p-0 transition-colors cursor-pointer",
         className,
       )}
       {...rest}

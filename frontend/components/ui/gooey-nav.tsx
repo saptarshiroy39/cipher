@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useId, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import {
   motion,
   useReducedMotion,
@@ -33,8 +26,8 @@ const NECK_H = 100;
 const FADE_IN = "transition-colors duration-[400ms]";
 const FADE_OUT = "transition-colors duration-0";
 
-const BAR = "bg-[#e9ebf0] dark:bg-secondary";
-const BAR_TEXT = "text-[#e9ebf0] dark:text-secondary";
+const BAR = "bg-secondary";
+const BAR_TEXT = "text-secondary";
 
 const LABEL_CLASS = "gap-2 px-3.5 py-2 text-xs leading-none [&_svg]:size-4";
 const DEFAULT_RADIUS = 10;
@@ -46,19 +39,14 @@ type NavItem = {
   disabled?: boolean;
 };
 
-export type GooeyNavItem = string | NavItem;
-
-const toItem = (item: GooeyNavItem): NavItem =>
-  typeof item === "string" ? { label: item } : item;
+export type GooeyNavItem = NavItem;
 
 export type GooeyNavProps = Omit<ComponentProps<"nav">, "onChange"> & {
   items: GooeyNavItem[];
-  value?: number;
-  onChange?: (index: number) => void;
+  value: number;
+  onChange: (index: number) => void;
   activeColor?: string;
   activeLabelColor?: string;
-  separation?: number;
-  radius?: number;
 };
 
 // two concave curves pinching toward the middle, drawn in the gap the tiles leave
@@ -192,19 +180,15 @@ export function GooeyNav({
   items,
   value,
   onChange,
-  activeColor = "#FC4C01",
-  activeLabelColor = "#ffffff",
-  separation,
-  radius,
+  activeColor = "var(--primary)",
+  activeLabelColor = "var(--primary-foreground)",
   className,
   ...props
 }: GooeyNavProps) {
   const reduced = useReducedMotion() ?? false;
-  const [uncontrolled, setUncontrolled] = useState(0);
-
-  const active = value ?? uncontrolled;
-  const span = separation ?? DEFAULT_SEPARATION;
-  const corner = radius ?? DEFAULT_RADIUS;
+  const active = value;
+  const span = DEFAULT_SEPARATION;
+  const corner = DEFAULT_RADIUS;
 
   const open = (seam: number) =>
     seam === 0 ||
@@ -221,8 +205,7 @@ export function GooeyNav({
       {...props}
     >
       <ul className="flex items-center">
-        {items.map((item, i) => {
-          const navItem = toItem(item);
+        {items.map((navItem, i) => {
           const isActive = i === active;
 
           return (
@@ -249,9 +232,7 @@ export function GooeyNav({
                 isActive={isActive}
                 activeLabelColor={activeLabelColor}
                 onSelect={() => {
-                  if (navItem.disabled) return;
-                  if (value === undefined) setUncontrolled(i);
-                  onChange?.(i);
+                  if (!navItem.disabled) onChange(i);
                 }}
               />
             </Segment>
