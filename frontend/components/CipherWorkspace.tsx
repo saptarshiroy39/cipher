@@ -156,13 +156,9 @@ export default function CipherWorkspace({
 
   const handleClear = useCallback(() => {
     setRawText("");
-    setState("idle");
-    setActiveTab(0);
     setFormState(INITIAL_FORM_STATE);
-    setDownloadFiles([]);
-    setOutputText(null);
-    setTimeTaken(null);
-  }, []);
+    clearResult();
+  }, [clearResult]);
 
   const updateKey = useCallback(
     (key: string) => {

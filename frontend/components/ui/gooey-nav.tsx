@@ -45,8 +45,6 @@ type GooeyNavProps = Omit<ComponentProps<"nav">, "onChange"> & {
   items: GooeyNavItem[];
   value: number;
   onChange: (index: number) => void;
-  activeColor?: string;
-  activeLabelColor?: string;
 };
 
 // two concave curves pinching toward the middle, drawn in the gap the tiles leave
@@ -138,7 +136,6 @@ function Segment({
 
 type NavLabelProps = NavItem & {
   isActive: boolean;
-  activeLabelColor: string;
   onSelect: () => void;
 };
 
@@ -147,7 +144,6 @@ function NavLabel({
   icon,
   disabled = false,
   isActive,
-  activeLabelColor,
   onSelect,
 }: NavLabelProps) {
   return (
@@ -164,8 +160,8 @@ function NavLabel({
         LABEL_CLASS,
         !isActive && !disabled && "text-muted-foreground hover:text-foreground",
         !isActive && disabled && "text-muted-foreground",
+        isActive && "text-primary-foreground",
       )}
-      style={isActive ? { color: activeLabelColor } : undefined}
       onClick={() => {
         if (!disabled) onSelect();
       }}
@@ -180,8 +176,6 @@ export function GooeyNav({
   items,
   value,
   onChange,
-  activeColor = "var(--primary)",
-  activeLabelColor = "var(--primary-foreground)",
   className,
   ...props
 }: GooeyNavProps) {
@@ -196,7 +190,7 @@ export function GooeyNav({
     seam - 1 === active ||
     seam === active;
 
-  const fill = (i: number) => (i === active ? activeColor : "currentColor");
+  const fill = (i: number) => (i === active ? "var(--primary)" : "currentColor");
 
   return (
     <nav
@@ -224,13 +218,14 @@ export function GooeyNav({
                 borderTopRightRadius: open(i + 1) ? corner : 0,
                 borderBottomRightRadius: open(i + 1) ? corner : 0,
               }}
-              className={cn(BAR, isActive ? FADE_IN : FADE_OUT)}
-              style={{ backgroundColor: isActive ? activeColor : undefined }}
+              className={cn(
+                isActive ? "bg-primary" : BAR,
+                isActive ? FADE_IN : FADE_OUT,
+              )}
             >
               <NavLabel
                 {...navItem}
                 isActive={isActive}
-                activeLabelColor={activeLabelColor}
                 onSelect={() => {
                   if (!navItem.disabled) onChange(i);
                 }}

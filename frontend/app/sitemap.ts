@@ -1,44 +1,20 @@
 import type { MetadataRoute } from "next";
 
-const lastModified = new Date();
+const SITE_URL = "https://cipher.saptarshiroy.com";
+
+const ROUTES = [
+  { path: "", priority: 1.0 },
+  { path: "/playground", priority: 0.9 },
+  { path: "/encrypt", priority: 0.8 },
+  { path: "/decrypt", priority: 0.8 },
+  { path: "/attack", priority: 0.8 },
+  { path: "/report", priority: 0.8 },
+] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: "https://cipher.saptarshiroy.com",
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: "https://cipher.saptarshiroy.com/playground",
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: "https://cipher.saptarshiroy.com/encrypt",
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: "https://cipher.saptarshiroy.com/decrypt",
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: "https://cipher.saptarshiroy.com/attack",
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: "https://cipher.saptarshiroy.com/report",
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-  ];
+  return ROUTES.map(({ path, priority }) => ({
+    url: `${SITE_URL}${path}`,
+    changeFrequency: "weekly",
+    priority,
+  }));
 }

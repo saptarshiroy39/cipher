@@ -8,13 +8,12 @@ import {
   type DragEvent,
 } from "react";
 
-export const formatBytes = (bytes: number, decimals = 2): string => {
+export const formatBytes = (bytes: number): string => {
   if (bytes === 0) return "0 Bytes";
   const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
   const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  const value = Number.parseFloat((bytes / Math.pow(k, i)).toFixed(dm));
+  const value = Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2));
   const unit = i === 0 && value === 1 ? "Byte" : (sizes[i] ?? "Bytes");
   return `${value} ${unit}`;
 };

@@ -60,10 +60,7 @@ function getHexagonClipPaths(
   return [polygonCollapsed(point(cx, cy), 6), `polygon(${verts.join(", ")})`];
 }
 
-function useThemeToggle(
-  buttonRef?: RefObject<HTMLButtonElement | null>,
-  duration = 400,
-) {
+function useThemeToggle(buttonRef?: RefObject<HTMLButtonElement | null>) {
   const { setTheme, resolvedTheme } = useTheme();
   const reduce = useReducedMotion() ?? false;
   const mounted = useSyncExternalStore(
@@ -146,10 +143,7 @@ function useThemeToggle(
 
     const root = document.documentElement;
     root.dataset.magicuiThemeVt = "active";
-    root.style.setProperty(
-      "--magicui-theme-toggle-vt-duration",
-      `${duration}ms`,
-    );
+    root.style.setProperty("--magicui-theme-toggle-vt-duration", "400ms");
     root.style.setProperty("--magicui-theme-vt-clip-from", clipPath[0]);
 
     const cleanup = () => {
@@ -174,7 +168,7 @@ function useThemeToggle(
     transition?.ready
       ?.then(() => {
         const anim = document.documentElement.animate({ clipPath }, {
-          duration,
+          duration: 400,
           easing: "ease-in-out",
           fill: "forwards",
           pseudoElement: "::view-transition-new(root)",
@@ -182,7 +176,7 @@ function useThemeToggle(
         activeAnimRef.current = anim;
       })
       .catch(() => {});
-  }, [buttonRef, cancelAnim, duration, isDark, reduce, setTheme]);
+  }, [buttonRef, cancelAnim, isDark, reduce, setTheme]);
 
   return { isDark, mounted, toggle };
 }

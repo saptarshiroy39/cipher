@@ -13,7 +13,6 @@ const STRIPES =
 
 type ProgressBarProps = Omit<React.ComponentProps<"div">, "role"> & {
   value: number;
-  max?: number;
   tone?: BarTone;
   striped?: boolean;
   label: string;
@@ -21,20 +20,19 @@ type ProgressBarProps = Omit<React.ComponentProps<"div">, "role"> & {
 
 export function ProgressBar({
   value,
-  max = 100,
   tone = "primary",
   striped = false,
   label,
   className,
   ...props
 }: ProgressBarProps) {
-  const ratio = Math.min(Math.max(value / max, 0), 1);
+  const ratio = Math.min(Math.max(value / 100, 0), 1);
   return (
     <div
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}
-      aria-valuemax={max}
+      aria-valuemax={100}
       aria-valuenow={value}
       aria-valuetext={`${Math.round(ratio * 100)}%`}
       className={cn(

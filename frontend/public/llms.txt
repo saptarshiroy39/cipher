@@ -1,0 +1,27 @@
+# Cipher
+
+> A minimal cryptography toolkit to encrypt, decrypt, attack, and compare ciphers.
+
+Cipher is a full-stack web app built with Next.js and FastAPI. It supports 8 classical and modern ciphers with file (`.txt`) or direct text input, random key generation, live SSE frequency-analysis attacks, and downloadable comparison reports.
+
+## Pages
+
+- [Home](https://cipher.saptarshiroy.com): Landing overview of Cipher and supported algorithms.
+- [Playground](https://cipher.saptarshiroy.com/playground): Workspace hub linking to Encrypt, Decrypt, Attack, and Comparison tools.
+- [Encrypt](https://cipher.saptarshiroy.com/encrypt): Encrypt text or `.txt` files with custom or randomly generated keys.
+- [Decrypt](https://cipher.saptarshiroy.com/decrypt): Decrypt ciphertext with the corresponding key (infers AES/RC5 key sizes from hex length).
+- [Frequency Analysis Attack](https://cipher.saptarshiroy.com/attack): Break supported ciphers via streaming frequency analysis with live progress.
+- [Comparison Report](https://cipher.saptarshiroy.com/report): Compare original and recovered text to generate accuracy metrics and a downloadable report.
+
+## Supported Ciphers
+
+- **Classical (Encrypt / Decrypt / Attack):** Caesar, Permutation, Vigenère, Hill (2x2)
+- **Classical (Encrypt / Decrypt):** Playfair (8x8)
+- **Modern Block Ciphers (Encrypt / Decrypt):** DES, AES (128/192/256-bit), RC5 (configurable word size, rounds, and key bytes)
+
+## Links
+
+- [GitHub Repository](https://github.com/saptarshiroy39/cipher)
+- [MIT License](https://github.com/saptarshiroy39/cipher/blob/main/LICENSE)
+- [Saptarshi Roy](https://saptarshiroy.com)
+- [Krishnendu Das](https://itskdhere.com)

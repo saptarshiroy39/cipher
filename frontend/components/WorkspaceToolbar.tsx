@@ -25,8 +25,6 @@ export default function WorkspaceToolbar({
           items={tabs}
           value={activeTab}
           onChange={onTabChange}
-          activeColor="var(--primary)"
-          activeLabelColor="var(--primary-foreground)"
         />
       </div>
       {activeTab === 0 && (
