@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cipher-backend"
-version = "2.0.0"
+version = "2.5.0"
 description = "Cryptography Toolkit"
 authors = [
     {name = "Saptarshi Roy"},
@@ -14,7 +14,9 @@ license = "MIT"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
-    "fastapi[standard]>=0.135.0",
+    "fastapi[mcp]>=0.169.0",
+    "uvicorn>=0.49.0",
+    "python-multipart>=0.0.32",
     "pydantic>=2.14.0",
     "pydantic-settings>=2.13.1",
     "pycryptodome>=3.23.0",

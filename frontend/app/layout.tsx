@@ -8,7 +8,8 @@ import { GeistSerif } from "geist/font/serif";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SITE_URL } from "@/lib/seo";
+import { KD_URL, SR_URL } from "@/lib/config";
+import { OG_IMAGE, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import { cn } from "@/lib/cn";
 
@@ -30,17 +31,20 @@ export const metadata: Metadata = {
     template: "%s | Cipher",
   },
   description:
-    "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack & Generate Report with ease.",
+    "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack, Generate Report & MCP Server for AI apps.",
   applicationName: "Cipher",
   keywords: [
     "Cipher",
     "cipher.saptarshiroy.com",
-    "https://cipher.saptarshiroy.com",
+    SITE_URL,
     "Cryptography",
     "Encryption",
     "Decryption",
     "Frequency Analysis Attack",
     "Report Generation",
+    "MCP",
+    "MCP Server",
+    "Model Context Protocol",
     "Caesar Cipher",
     "Substitution Cipher",
     "Permutation Cipher",
@@ -53,29 +57,22 @@ export const metadata: Metadata = {
     "Saptarshi Roy",
     "saptarshiroy39",
     "saptarshiroy.com",
-    "https://saptarshiroy.com",
+    SR_URL,
   ],
   robots: "index, follow",
   creator: "Saptarshi Roy",
   authors: [
-    { name: "Saptarshi Roy", url: "https://saptarshiroy.com" },
-    { name: "Krishnendu Das", url: "https://itskdhere.com" },
+    { name: "Saptarshi Roy", url: SR_URL },
+    { name: "Krishnendu Das", url: KD_URL },
   ],
 
   openGraph: {
     title: "Cipher",
     description:
-      "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack & Generate Report with ease.",
-    url: "https://cipher.saptarshiroy.com",
+      "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack, Generate Report & MCP Server for AI apps.",
+    url: SITE_URL,
     siteName: "Cipher",
-    images: [
-      {
-        url: "https://cipher.saptarshiroy.com/OG.png",
-        width: 1200,
-        height: 630,
-        alt: "Cipher",
-      },
-    ],
+    images: [OG_IMAGE],
     locale: "en_US",
     type: "website",
   },
@@ -84,8 +81,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Cipher",
     description:
-      "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack & Generate Report with ease.",
-    images: ["https://cipher.saptarshiroy.com/OG.png"],
+      "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack, Generate Report & MCP Server for AI apps.",
+    images: [OG_IMAGE.url],
     site: "@saptarshiroy39",
     creator: "@saptarshiroy39",
   },

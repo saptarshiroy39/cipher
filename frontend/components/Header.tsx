@@ -7,6 +7,7 @@ import {
   AvatarGroupTooltip,
   AvatarGroupTooltipArrow,
 } from "@animate-ui/react/primitives/avatar-group";
+import McpPopover from "@/components/McpPopover";
 import { HyperText } from "@/components/ui/hyper-text";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import {
@@ -15,18 +16,19 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconArrowLeft } from "@tabler/icons-react";
+import { KD_URL, SR_URL } from "@/lib/config";
 
 const AUTHORS = [
   {
     initials: "SR",
     name: "Saptarshi Roy",
-    href: "https://saptarshiroy.com",
+    href: SR_URL,
     className: "bg-success text-primary-foreground",
   },
   {
     initials: "KD",
     name: "Krishnendu Das",
-    href: "https://itskdhere.com",
+    href: KD_URL,
     className: "bg-primary text-primary-foreground",
   },
 ] as const;
@@ -109,12 +111,15 @@ export default function Header({
           ))}
         </AvatarGroup>
 
-        <Tooltip>
-          <TooltipTrigger>
-            <ThemeToggle />
-          </TooltipTrigger>
-          <TooltipContent>Toggle theme</TooltipContent>
-        </Tooltip>
+        <div className="flex items-center gap-2">
+          <McpPopover />
+          <Tooltip>
+            <TooltipTrigger>
+              <ThemeToggle />
+            </TooltipTrigger>
+            <TooltipContent>Toggle theme</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
     </header>
   );

@@ -4,6 +4,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
+from app.mcp import register_mcp
 from app.routes.aes import router as aes_router
 from app.routes.caesar import router as caesar_router
 from app.routes.des import router as des_router
@@ -47,3 +48,5 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
     return FileResponse("app/static/favicon.ico")
+
+register_mcp(app.mcp())

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/saptarshiroy39/cipher">
-    <img alt="Version" src="https://img.shields.io/badge/version-v2.0.0-emerald">
+    <img alt="Version" src="https://img.shields.io/badge/version-v2.5.0-emerald">
   </a>
   <a href="https://github.com/saptarshiroy39/cipher/blob/main/LICENSE">
     <img alt="GitHub License" src="https://img.shields.io/github/license/saptarshiroy39/cipher?color=crimson">
@@ -61,6 +61,22 @@ For detailed setup and usage instructions, refer to the respective README files:
 ▶️ [**_`Backend Instructions`_**](./backend/README.md) - Setting up & running the FastAPI backend
 
 ▶️ [**_`Frontend Instructions`_**](./frontend/README.md) - Setting up & running the Next.js frontend
+
+---
+
+## ✳️ _MCP Server_
+
+Exposes **5 Streamable HTTP tools** (`generate_key`, `encrypt`, `decrypt`, `attack`, `compare_report`) at `/mcp`:
+
+```json
+{
+  "mcpServers": {
+    "cipher": {
+      "url": "https://cipher.saptarshiroy.com/mcp"
+    }
+  }
+}
+```
 
 ---
 

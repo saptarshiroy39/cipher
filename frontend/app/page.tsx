@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import { Badge } from "@/components/ui/badge";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { SUPPORTED_CIPHERS } from "@/lib/cipher";
+import { KD_URL, MCP_URL, REPO_URL, SR_URL } from "@/lib/config";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -21,15 +22,21 @@ const JSON_LD = {
   applicationCategory: "SecurityApplication",
   operatingSystem: "Any",
   description:
-    "A minimal cryptography toolkit for classical ciphers, frequency analysis attacks, and modern block encryption.",
+    "A minimal cryptography toolkit for classical ciphers, frequency analysis attacks, modern block encryption, and an MCP server for AI apps.",
+  featureList: [
+    "Caesar, Permutation, Vigenère, Playfair (8x8), Hill (2x2), DES, AES, and RC5 encryption and decryption",
+    "Frequency analysis attacks with live progress streaming",
+    "Comparison accuracy reports",
+    `Model Context Protocol (MCP) server at ${MCP_URL}`,
+  ],
   offers: {
     "@type": "Offer",
     price: "0",
     priceCurrency: "USD",
   },
   author: [
-    { "@type": "Person", name: "Saptarshi Roy", url: "https://saptarshiroy.com" },
-    { "@type": "Person", name: "Krishnendu Das", url: "https://itskdhere.com" },
+    { "@type": "Person", name: "Saptarshi Roy", url: SR_URL },
+    { "@type": "Person", name: "Krishnendu Das", url: KD_URL },
   ],
 };
 
@@ -51,7 +58,7 @@ export default function Home() {
             </h1>
             <p className="max-w-3xl font-sans text-sm sm:text-base font-bold text-muted-foreground leading-relaxed">
               A minimal cryptography toolkit for classical ciphers, frequency
-              analysis attacks, and modern block encryption.
+              analysis attacks, modern block encryption, and an MCP server.
             </p>
           </div>
 
@@ -66,7 +73,7 @@ export default function Home() {
               <InteractiveHoverButton>Playground</InteractiveHoverButton>
             </Link>
             <a
-              href="https://github.com/saptarshiroy39/cipher"
+              href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-transparent bg-foreground/10 px-6 py-2 text-xs sm:text-sm font-semibold backdrop-blur-md transition-colors hover:bg-foreground/15"

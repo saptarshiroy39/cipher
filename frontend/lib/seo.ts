@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://cipher.saptarshiroy.com";
 
-const OG_IMAGE = {
+export const OG_IMAGE = {
   url: `${SITE_URL}/OG.png`,
   width: 1200,
   height: 630,

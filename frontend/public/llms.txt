@@ -19,6 +19,19 @@ Cipher is a full-stack web app built with Next.js and FastAPI. It supports 8 cla
 - **Classical (Encrypt / Decrypt):** Playfair (8x8)
 - **Modern Block Ciphers (Encrypt / Decrypt):** DES, AES (128/192/256-bit), RC5 (configurable word size, rounds, and key bytes)
 
+## MCP Server
+
+Cipher exposes a stateless Streamable HTTP **Model Context Protocol (MCP)** server so AI apps (ChatGPT, Claude, Gemini, Cursor, Antigravity) can call Cipher directly without file uploads.
+
+- **Endpoint:** https://cipher.saptarshiroy.com/mcp
+- **Auth:** None (public toolkit)
+- **Tools:**
+  - `generate_key(cipher, bits=128, byte_length=16)`: Generate a random key for any supported cipher.
+  - `encrypt(cipher, plaintext, key, word_size=32, rounds=12)`: Encrypt plaintext (Hill key as JSON).
+  - `decrypt(cipher, ciphertext, key, word_size=32, rounds=12)`: Decrypt ciphertext with the matching key.
+  - `attack(cipher, ciphertext)`: Run frequency-analysis attack on `caesar`, `permute`, `vigenere`, or `hill`.
+  - `compare_report(original, recovered)`: Return accuracy metrics comparing original vs recovered text.
+
 ## Links
 
 - [GitHub Repository](https://github.com/saptarshiroy39/cipher)

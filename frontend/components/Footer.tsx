@@ -1,11 +1,19 @@
 "use client";
 
-import Link from "next/link";
-
-const REPO_URL = "https://github.com/saptarshiroy39/cipher";
+import { toast } from "@/components/ui/toast";
+import { KD_URL, MCP_URL, REPO_URL, SR_URL } from "@/lib/config";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+
+  const copyMcpUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(MCP_URL);
+      toast.add({ title: "MCP URL copied", description: MCP_URL, type: "success" });
+    } catch {
+      toast.add({ title: "Failed to copy MCP URL", type: "error" });
+    }
+  };
 
   return (
     <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 border-t border-dotted border-border px-4 sm:px-6 py-4 sm:py-5 font-mono text-xs sm:text-sm text-muted-foreground sm:flex-row sm:gap-4">
@@ -14,7 +22,7 @@ export default function Footer() {
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://saptarshiroy.com"
+          href={SR_URL}
           className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
         >
           SR
@@ -23,7 +31,7 @@ export default function Footer() {
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://itskdhere.com"
+          href={KD_URL}
           className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
         >
           KD
@@ -35,12 +43,13 @@ export default function Footer() {
         aria-label="Footer links"
         className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1"
       >
-        <Link
-          href="/playground"
-          className="transition-colors hover:text-foreground"
+        <button
+          type="button"
+          onClick={copyMcpUrl}
+          className="cursor-pointer transition-colors hover:text-foreground"
         >
-          Playground
-        </Link>
+          MCP
+        </button>
         <span aria-hidden="true">·</span>
         <a
           target="_blank"

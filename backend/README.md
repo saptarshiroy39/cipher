@@ -21,7 +21,7 @@ short_description: Cryptography Toolkit
 
 <p align="center">
   <a href="https://github.com/saptarshiroy39/cipher">
-    <img alt="Version" src="https://img.shields.io/badge/version-v2.0.0-emerald">
+    <img alt="Version" src="https://img.shields.io/badge/version-v2.5.0-emerald">
   </a>
   <a href="https://github.com/saptarshiroy39/cipher/blob/main/LICENSE">
     <img alt="GitHub License" src="https://img.shields.io/github/license/saptarshiroy39/cipher?color=crimson">
@@ -78,6 +78,7 @@ backend/
 ├── app/
 │   ├── main.py         # FastAPI app entry point
 │   ├── config.py       # App configuration (env vars)
+│   ├── mcp.py          # Native FastAPI MCP server (/mcp)
 │   ├── routes/         # API route definitions (one file per cipher)
 │   │   ├── _helpers.py # Shared utilities (file I/O, SSE streaming)
 │   │   ├── caesar.py   # Caesar cipher routes
@@ -128,3 +129,21 @@ uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ▶️ [**_`API`_**](http://localhost:8000) - API runs at [`localhost:8000`](http://localhost:8000)
 
 ▶️ [**_`Swagger UI Docs`_**](http://localhost:8000/docs) - Swagger UI docs at [`localhost:8000/docs`](http://localhost:8000/docs)
+
+---
+
+## ✳️ _MCP Server_
+
+Exposes **5 Streamable HTTP tools** (`generate_key`, `encrypt`, `decrypt`, `attack`, `compare_report`) at `/mcp`:
+
+```json
+{
+  "mcpServers": {
+    "cipher": {
+      "url": "http://127.0.0.1:8000/mcp"
+    }
+  }
+}
+```
+
+When hosting remotely (e.g. HF Spaces), set `FASTAPI_PUBLIC_URL` to your public HTTPS URL so FastMCP accepts remote `Host` headers.
