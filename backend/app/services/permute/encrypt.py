@@ -1,18 +1,6 @@
-PLAIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+from app.services.permute._helper import ALPHA, substitute
+
 
 def encrypt(plaintext: str, key: str) -> dict:
     key = key.upper()
-    enc = {PLAIN[i]: key[i] for i in range(26)}
-    result = ""
-    for ch in plaintext:
-        if ch.isascii() and ch.isalpha():
-            if ch.isupper():
-                result += enc[ch]
-            else:
-                result += enc[ch.upper()].lower()
-        else:
-            result += ch
-    return {
-        "key": key,
-        "ciphertext": result
-    }
+    return {"key": key, "ciphertext": substitute(plaintext, dict(zip(ALPHA, key)))}

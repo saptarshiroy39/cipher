@@ -1,15 +1,14 @@
-import json
-import os
-
-from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from sizelib import size
 
-load_dotenv()
 
-APP_NAME = "Cipher API"
-APP_VERSION = "2.0.0"
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-MAX_FILE_SIZE = size.mib(10)
+    app_name: str = "Cipher API"
+    app_version: str = "2.0.0"
+    max_file_size: int = size.mib(10)
+    cors_origins: list[str] = ["*"]
 
-CORS_ORIGINS_STR = os.getenv("CORS_ORIGINS", '["*"]')
-CORS_ORIGINS = json.loads(CORS_ORIGINS_STR)
+
+settings = Settings()

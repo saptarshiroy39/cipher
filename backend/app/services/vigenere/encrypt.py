@@ -1,22 +1,6 @@
+from app.services.vigenere._helper import shift_text
+
+
 def encrypt(plaintext: str, key: str) -> dict:
-    result = ""
     key = key.upper()
-    key_index = 0
-
-    for ch in plaintext:
-        if ch.isascii() and ch.isalpha():
-            shift = ord(key[key_index % len(key)]) - ord("A")
-
-            if ch.isupper():
-                result += chr((ord(ch) - ord("A") + shift) % 26 + ord("A"))
-            else:
-                result += chr((ord(ch) - ord("a") + shift) % 26 + ord("a"))
-
-            key_index += 1
-        else:
-            result += ch
-
-    return {
-        "key": key,
-        "ciphertext": result
-    }
+    return {"key": key, "ciphertext": shift_text(plaintext, key, 1)}

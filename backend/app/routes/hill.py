@@ -1,49 +1,49 @@
 import asyncio
-import json
-import queue
-import threading
+from collections.abc import AsyncIterable
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, Form, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Form
+from fastapi.sse import EventSourceResponse
+from pydantic import BaseModel, Json
 
+from app.routes._helpers import AttackEvent, FileUpload, read_file, stream_attack
 from app.services.hill.attack import hill_attack
 from app.services.hill.decrypt import decrypt as hill_decrypt
 from app.services.hill.encrypt import encrypt as hill_encrypt
 from app.services.hill.key import generate_key as hill_generate_key
-from app.routes._helpers import _run_attack_with_progress, _sse_generator, read_file
 
 router = APIRouter(prefix="/hill", tags=["Hill Cipher (2x2)"])
+
+
+class HillKey(BaseModel):
+    size: Literal[2] = 2
+    matrix: list[list[int]]
+
+
+HillKeyForm = Annotated[Json[HillKey], Form()]
+
 
 @router.get("/key")
 async def hill_key_route():
     return hill_generate_key()
 
+
 @router.post("/encrypt")
-async def hill_encrypt_route(file: UploadFile = File(...), key: str = Form(...)):
-    content = await read_file(file)
-    key_data = json.loads(key)
-    return hill_encrypt(content, key_data)
+async def hill_encrypt_route(file: FileUpload, key: HillKeyForm):
+    return hill_encrypt(await read_file(file), key.model_dump())
+
 
 @router.post("/decrypt")
-async def hill_decrypt_route(file: UploadFile = File(...), key: str = Form(...)):
-    content = await read_file(file)
-    key_data = json.loads(key)
-    return hill_decrypt(content, key_data)
+async def hill_decrypt_route(file: FileUpload, key: HillKeyForm):
+    return hill_decrypt(await read_file(file), key.model_dump())
+
 
 @router.post("/attack")
-async def hill_attack_route(file: UploadFile = File(...)):
-    content = await read_file(file)
-    return await asyncio.get_running_loop().run_in_executor(
-        None, hill_attack, content
-    )
+async def hill_attack_route(file: FileUpload):
+    return await asyncio.to_thread(hill_attack, await read_file(file))
 
-@router.post("/attack/stream")
-async def hill_attack_stream(file: UploadFile = File(...)):
-    content = await read_file(file)
-    progress_queue = queue.Queue()
-    threading.Thread(
-        target=_run_attack_with_progress,
-        args=(hill_attack, content, progress_queue),
-        daemon=True,
-    ).start()
-    return StreamingResponse(_sse_generator(progress_queue), media_type="text/event-stream")
+
+@router.post("/attack/stream", response_class=EventSourceResponse)
+async def hill_attack_stream(file: FileUpload) -> AsyncIterable[AttackEvent]:
+    async for event in stream_attack(hill_attack, file):
+        yield event

@@ -1,18 +1,30 @@
 import asyncio
-import json
+from collections.abc import AsyncIterable, Callable
+from typing import Annotated, Any
 
-from fastapi import HTTPException, UploadFile
+from fastapi import File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 
-from app.config import MAX_FILE_SIZE
+from app.config import settings
+
+FileUpload = Annotated[UploadFile, File()]
+KeyForm = Annotated[str, Form()]
+
+
+class AttackEvent(BaseModel):
+    progress: int
+    status: str
+    result: dict[str, Any] | None = None
+    error: str | None = None
 
 
 async def read_file(file: UploadFile) -> str:
-    if file.size and file.size > MAX_FILE_SIZE:
+    if file.size and file.size > settings.max_file_size:
         raise HTTPException(status_code=413, detail="File too large")
 
     raw = await file.read()
 
-    if len(raw) > MAX_FILE_SIZE:
+    if len(raw) > settings.max_file_size:
         raise HTTPException(status_code=413, detail="File too large")
 
     try:
@@ -25,25 +37,28 @@ def get_name(file: UploadFile) -> str:
     name = file.filename or "file"
     return name.rsplit(".", 1)[0] if "." in name else name
 
-def _run_attack_with_progress(attack_fn, content, progress_queue, **kwargs):
-    def progress_callback(current, total, status):
+
+async def stream_attack(attack_fn: Callable[..., dict[str, Any]], file: UploadFile) -> AsyncIterable[AttackEvent]:
+    content = await read_file(file)
+    loop = asyncio.get_running_loop()
+    q: asyncio.Queue[AttackEvent | None] = asyncio.Queue()
+
+    def on_progress(current: int, total: int, status: str) -> None:
         pct = int((current / total) * 100) if total else 0
-        progress_queue.put({"progress": pct, "status": status})
+        loop.call_soon_threadsafe(q.put_nowait, AttackEvent(progress=pct, status=status))
 
-    try:
-        result = attack_fn(content, progress_callback=progress_callback, **kwargs)
-        progress_queue.put({"progress": 100, "status": "Complete", "result": result})
-    except Exception as e:
-        progress_queue.put({"progress": -1, "status": "Error", "error": str(e)})
-    progress_queue.put(None)
-
-async def _sse_generator(progress_queue):
-    while True:
+    async def worker() -> None:
         try:
-            msg = await asyncio.get_event_loop().run_in_executor(None, progress_queue.get, True, 0.5)
-        except Exception:
-            await asyncio.sleep(0.1)
-            continue
-        if msg is None:
-            break
-        yield f"data: {json.dumps(msg)}\n\n"
+            result = await asyncio.to_thread(attack_fn, content, progress_callback=on_progress)
+            q.put_nowait(AttackEvent(progress=100, status="Complete", result=result))
+        except Exception as exc:
+            q.put_nowait(AttackEvent(progress=-1, status="Error", error=str(exc)))
+        finally:
+            q.put_nowait(None)
+
+    task = asyncio.create_task(worker())
+    try:
+        while (event := await q.get()) is not None:
+            yield event
+    finally:
+        await task

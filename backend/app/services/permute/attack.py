@@ -2,204 +2,151 @@ import random
 import re
 from collections import Counter
 
-ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+from app.services._helper import COMMON_BIGRAMS, COMMON_TRIGRAMS, ENGLISH_FREQ, chi_squared_counts
+from app.services.permute._helper import ALPHA, substitute
 
-EF = {
-    "E": 12.70, "T": 9.06, "A": 8.17, "O": 7.51, "I": 6.97,
-    "N": 6.75, "S": 6.33, "H": 6.09, "R": 5.99, "D": 4.25,
-    "L": 4.03, "C": 2.78, "U": 2.76, "M": 2.41, "W": 2.36,
-    "F": 2.23, "G": 2.02, "Y": 1.97, "P": 1.93, "B": 1.29,
-    "V": 0.98, "K": 0.77, "J": 0.15,
-    "X": 0.15, "Q": 0.10, "Z": 0.07,
-}
+CW_SETS = frozendict({
+    1: frozenset({"A", "I"}),
+    2: frozenset({"OF", "TO", "IN", "IS", "IT", "BE", "AS", "AT", "SO", "WE", "HE", "BY", "OR", "ON", "DO", "IF", "ME", "MY", "AN"}),
+    3: frozenset({"THE", "AND", "FOR", "ARE", "BUT", "NOT", "YOU", "ALL", "CAN", "WAS", "ONE", "OUT", "HIS", "HER", "HOW", "ITS"}),
+    4: frozenset({"THAT", "WITH", "HAVE", "THIS", "WILL", "YOUR", "FROM", "THEY", "BEEN", "GOOD", "SOME", "TIME", "WHEN", "WERE"}),
+})
 
-BG = {
-    "TH", "HE", "IN", "ER", "AN", "RE", "ON", "EN", "AT", "OU",
-    "ND", "ST", "ES", "TE", "ET", "OR", "OF", "IT", "IS", "HI",
-}
 
-TG = {
-    "THE", "AND", "ING", "HER", "HAT", "HIS", "THA", "ERE", "FOR", 
-    "ENT", "ION", "TER", "WAS", "YOU", "ITH", "VER", "ALL", "WIT",
-}
+def pat(word: str) -> str:
+    mapping: dict[str, str] = {}
+    return "".join(mapping.setdefault(c, str(len(mapping))) for c in word)
 
-CW = {
-    1: ["A", "I"],
-    2: ["OF", "TO", "IN", "IS", "IT", "BE", "AS", "AT", "SO", "WE", "HE", "BY", "OR", "ON", "DO", "IF", "ME", "MY", "AN"],
-    3: ["THE", "AND", "FOR", "ARE", "BUT", "NOT", "YOU", "ALL", "CAN", "WAS", "ONE", "OUT", "HIS", "HER", "HOW", "ITS"],
-    4: ["THAT", "WITH", "HAVE", "THIS", "WILL", "YOUR", "FROM", "THEY", "BEEN", "GOOD", "SOME", "TIME", "WHEN", "WERE", "THEY"],
-}
 
-CW_SETS = {k: set(v) for k, v in CW.items()}
+def _build_pdb() -> frozendict[str, tuple[str, ...]]:
+    pdb: dict[str, list[str]] = {}
+    for words in CW_SETS.values():
+        for word in words:
+            pdb.setdefault(pat(word), []).append(word)
+    return frozendict({k: tuple(v) for k, v in pdb.items()})
 
-PDB = {}
-for wl in CW.values():
-    for w in wl:
-        p = ""
-        m = {}
-        i = 0
-        for c in w:
-            if c not in m:
-                m[c] = str(i)
-                i += 1
-            p += m[c]
-        PDB.setdefault(p, []).append(w)
 
-def precompute(ct):
+PDB = _build_pdb()
+
+
+def precompute(ct: str):
     alpha_upper = [c.upper() for c in ct if c.isascii() and c.isalpha()]
     total = len(alpha_upper)
     unigrams = Counter(alpha_upper)
     bigrams = Counter(alpha_upper[i] + alpha_upper[i + 1] for i in range(total - 1))
     trigrams = Counter(alpha_upper[i] + alpha_upper[i + 1] + alpha_upper[i + 2] for i in range(total - 2))
-    cipher_words = [w.upper() for w in re.findall(r"[A-Za-z]+", ct)]
-    word_counts = Counter(cipher_words)
+    word_counts = Counter(w.upper() for w in re.findall(r"[A-Za-z]+", ct))
     return total, unigrams, bigrams, trigrams, word_counts
 
-def score(km, total, unigrams, bigrams, trigrams, word_counts):
+
+def score(km, total, unigrams, bigrams, trigrams, word_counts) -> float:
     if not total:
-        return -1e9
+        return float("-inf")
 
-    f = Counter()
+    freq = Counter()
     for c, count in unigrams.items():
-        f[km.get(c, "?")] += count
-    chi = sum((f.get(c, 0) - EF[c] / 100 * total) ** 2 / (EF[c] / 100 * total) for c in ALPHA)
-    s = -chi
+        freq[km.get(c, "?")] += count
 
-    for bg, count in bigrams.items():
-        if km.get(bg[0], "?") + km.get(bg[1], "?") in BG:
-            s += 2 * count
-
-    for tg, count in trigrams.items():
-        if km.get(tg[0], "?") + km.get(tg[1], "?") + km.get(tg[2], "?") in TG:
-            s += 3 * count
-
-    for cw, count in word_counts.items():
-        wlen = len(cw)
-        if wlen in CW_SETS:
-            w = "".join(km.get(c, "?") for c in cw)
-            if w in CW_SETS[wlen]:
-                s += 4 * (wlen ** 1.5) * count
-
+    s = -chi_squared_counts(freq, total)
+    s += sum(2 * count for bg, count in bigrams.items() if km.get(bg[0], "?") + km.get(bg[1], "?") in COMMON_BIGRAMS)
+    s += sum(3 * count for tg, count in trigrams.items() if km.get(tg[0], "?") + km.get(tg[1], "?") + km.get(tg[2], "?") in COMMON_TRIGRAMS)
+    s += sum(
+        4 * (len(cw) ** 1.5) * count
+        for cw, count in word_counts.items()
+        if len(cw) in CW_SETS and "".join(km.get(c, "?") for c in cw) in CW_SETS[len(cw)]
+    )
     return s
 
-def apply_key(ct, km):
-    return "".join(
-        km.get(c.upper(), "?") if c.isascii() and c.isupper()
-        else km.get(c.upper(), "?").lower() if c.isascii() and c.isalpha()
-        else c
-        for c in ct
-    )
 
-def init_key(ct):
-    cleaned = re.sub(r"[^A-Z]", "", ct.upper())
-    cs = [c for c, _ in Counter(cleaned).most_common()]
-    es = [c for c, _ in sorted(EF.items(), key=lambda x: -x[1])]
-    km = {c: es[i] for i, c in enumerate(cs) if i < 26}
+def init_key(ct: str) -> dict[str, str]:
+    counts = Counter(c.upper() for c in ct if c.isascii() and c.isalpha())
+    cipher_order = [c for c, _ in counts.most_common()]
+    english_order = [c for c, _ in sorted(ENGLISH_FREQ.items(), key=lambda x: -x[1])]
+    km = dict(zip(cipher_order, english_order))
     used = set(km.values())
-    unused = [c for c in ALPHA if c not in used]
-    j = 0
+    unused = iter(c for c in ALPHA if c not in used)
     for c in ALPHA:
         if c not in km:
-            km[c] = unused[j]
-            j += 1
+            km[c] = next(unused)
     return km
 
-def pat(w):
-    m = {}
-    p = []
-    i = 0
-    for c in w:
-        if c not in m:
-            m[c] = str(i)
-            i += 1
-        p.append(m[c])
-    return "".join(p)
 
-def hint_seed(ct, km):
+def hint_seed(ct: str, km: dict[str, str]) -> dict[str, str]:
     km = km.copy()
+    used_vals = set(km.values())
     for cw in re.findall(r"[A-Z]+", ct.upper()):
         cands = PDB.get(pat(cw), [])
         if len(cands) != 1:
             continue
-        pw = cands[0]
-        lh = {}
+        lh: dict[str, str] = {}
+        lh_vals: set[str] = set()
         ok = True
-        for cc, pc in zip(cw, pw):
-            if (cc in lh and lh[cc] != pc) or (pc in lh.values() and lh.get(cc) != pc):
+        for cc, pc in zip(cw, cands[0]):
+            if (cc in lh and lh[cc] != pc) or (pc in lh_vals and lh.get(cc) != pc):
                 ok = False
                 break
             lh[cc] = pc
-        if ok:
-            for cc, pc in lh.items():
-                if pc not in set(km.values()) or km.get(cc) == pc:
-                    old = [k for k, v in km.items() if v == pc]
-                    for h in old:
-                        km[h] = km[cc]
-                    km[cc] = pc
+            lh_vals.add(pc)
+        if not ok:
+            continue
+        for cc, pc in lh.items():
+            if pc not in used_vals or km.get(cc) == pc:
+                for k, v in km.items():
+                    if v == pc:
+                        km[k] = km[cc]
+                km[cc] = pc
+                used_vals.add(pc)
     return km
 
-def _build_letter_index(unigrams, bigrams, trigrams, word_counts):
-    bg_idx = {c: [] for c in ALPHA}
-    for bg, cnt in bigrams.items():
-        bg_idx[bg[0]].append((bg, cnt))
-        if bg[1] != bg[0]:
-            bg_idx[bg[1]].append((bg, cnt))
 
-    tg_idx = {c: [] for c in ALPHA}
-    for tg, cnt in trigrams.items():
-        seen = set()
-        for ch in tg:
-            if ch not in seen:
-                tg_idx[ch].append((tg, cnt))
-                seen.add(ch)
+def _build_letter_index(bigrams, trigrams, word_counts):
+    bg_idx: dict[str, list[str]] = {c: [] for c in ALPHA}
+    for bg in bigrams:
+        for ch in set(bg):
+            bg_idx[ch].append(bg)
 
-    wd_idx = {c: [] for c in ALPHA}
-    for cw, cnt in word_counts.items():
-        wlen = len(cw)
-        if wlen in CW_SETS:
-            seen = set()
-            for ch in cw:
-                if ch not in seen:
-                    wd_idx[ch].append((cw, wlen, cnt))
-                    seen.add(ch)
+    tg_idx: dict[str, list[str]] = {c: [] for c in ALPHA}
+    for tg in trigrams:
+        for ch in set(tg):
+            tg_idx[ch].append(tg)
+
+    wd_idx: dict[str, list[str]] = {c: [] for c in ALPHA}
+    for cw in word_counts:
+        if len(cw) in CW_SETS:
+            for ch in set(cw):
+                wd_idx[ch].append(cw)
 
     return bg_idx, tg_idx, wd_idx
 
-def _contrib_uni(km, letter, unigrams, total):
-    plain = km.get(letter, "?")
-    observed = unigrams.get(letter, 0)
-    expected = EF.get(plain, 0.01) / 100 * total
-    return -((observed - expected) ** 2 / expected)
 
-def _contrib_bg(km, bg):
-    p = km.get(bg[0], "?") + km.get(bg[1], "?")
-    return p in BG
+def _partial_score(km, letters, bgs, tgs, wds, unigrams, total, bigrams, trigrams, word_counts) -> float:
+    s = 0.0
+    for k in letters:
+        expected = ENGLISH_FREQ.get(km.get(k, "?"), 0.01) / 100 * total
+        s -= (unigrams.get(k, 0) - expected) ** 2 / expected
+    s += sum(2 * bigrams[bg] for bg in bgs if km.get(bg[0], "?") + km.get(bg[1], "?") in COMMON_BIGRAMS)
+    s += sum(3 * trigrams[tg] for tg in tgs if km.get(tg[0], "?") + km.get(tg[1], "?") + km.get(tg[2], "?") in COMMON_TRIGRAMS)
+    s += sum(
+        4 * (len(cw) ** 1.5) * word_counts[cw]
+        for cw in wds
+        if "".join(km.get(c, "?") for c in cw) in CW_SETS[len(cw)]
+    )
+    return s
 
-def _contrib_tg(km, tg):
-    p = km.get(tg[0], "?") + km.get(tg[1], "?") + km.get(tg[2], "?")
-    return p in TG
 
-def _contrib_wd(km, cw, wlen):
-    w = "".join(km.get(c, "?") for c in cw)
-    return w in CW_SETS[wlen]
-
-def hill_climb(ct, km, precomputed_data, iters=10000, restarts=8, progress_callback=None):
-    import time
+def hill_climb(km, precomputed_data, iters: int = 10000, restarts: int = 10, progress_callback=None):
     total, unigrams, bigrams, trigrams, word_counts = precomputed_data
-    bg_idx, tg_idx, wd_idx = _build_letter_index(unigrams, bigrams, trigrams, word_counts)
+    bg_idx, tg_idx, wd_idx = _build_letter_index(bigrams, trigrams, word_counts)
 
     best = km.copy()
     bs = score(best, total, unigrams, bigrams, trigrams, word_counts)
-
     ks = list(ALPHA)
 
     for restart_i in range(restarts):
         if progress_callback:
             progress_callback(float(restart_i), float(restarts), f"Hill climbing (Restart {restart_i + 1}/{restarts})...")
-            time.sleep(0.1)
-            
-        cur = best.copy()
 
+        cur = best.copy()
         for _ in range(3):
             a, b = random.sample(ks, 2)
             cur[a], cur[b] = cur[b], cur[a]
@@ -211,81 +158,23 @@ def hill_climb(ct, km, precomputed_data, iters=10000, restarts=8, progress_callb
         while improved and it < iters:
             improved = False
             it += 1
-            
+
             if progress_callback and it % max(iters // 20, 1) == 0:
-                partial_restart = it / iters
-                progress_callback(restart_i + partial_restart, restarts, f"Hill climbing (Restart {restart_i + 1}/{restarts}, Iteration {it})...")
-                time.sleep(0.001)
+                progress_callback(restart_i + it / iters, restarts, f"Hill climbing (Restart {restart_i + 1}/{restarts}, Iteration {it})...")
 
             for i in range(26):
                 for j in range(i + 1, 26):
                     k1, k2 = ks[i], ks[j]
+                    bgs = set(bg_idx[k1]) | set(bg_idx[k2])
+                    tgs = set(tg_idx[k1]) | set(tg_idx[k2])
+                    wds = set(wd_idx[k1]) | set(wd_idx[k2])
 
-                    old_uni = _contrib_uni(cur, k1, unigrams, total) + _contrib_uni(cur, k2, unigrams, total)
-
-                    affected_bgs = set()
-                    old_bg = 0.0
-                    for bg, cnt in bg_idx[k1]:
-                        affected_bgs.add(bg)
-                        if _contrib_bg(cur, bg):
-                            old_bg += 2 * cnt
-                    for bg, cnt in bg_idx[k2]:
-                        if bg not in affected_bgs:
-                            affected_bgs.add(bg)
-                            if _contrib_bg(cur, bg):
-                                old_bg += 2 * cnt
-
-                    affected_tgs = set()
-                    old_tg = 0.0
-                    for tg, cnt in tg_idx[k1]:
-                        affected_tgs.add(tg)
-                        if _contrib_tg(cur, tg):
-                            old_tg += 3 * cnt
-                    for tg, cnt in tg_idx[k2]:
-                        if tg not in affected_tgs:
-                            affected_tgs.add(tg)
-                            if _contrib_tg(cur, tg):
-                                old_tg += 3 * cnt
-
-                    affected_wds = set()
-                    old_wd = 0.0
-                    for cw, wlen, cnt in wd_idx[k1]:
-                        affected_wds.add(cw)
-                        if _contrib_wd(cur, cw, wlen):
-                            old_wd += 4 * (wlen ** 1.5) * cnt
-                    for cw, wlen, cnt in wd_idx[k2]:
-                        if cw not in affected_wds:
-                            affected_wds.add(cw)
-                            if _contrib_wd(cur, cw, wlen):
-                                old_wd += 4 * (wlen ** 1.5) * cnt
-
+                    old_s = _partial_score(cur, (k1, k2), bgs, tgs, wds, unigrams, total, bigrams, trigrams, word_counts)
                     cur[k1], cur[k2] = cur[k2], cur[k1]
+                    new_s = _partial_score(cur, (k1, k2), bgs, tgs, wds, unigrams, total, bigrams, trigrams, word_counts)
 
-                    new_uni = _contrib_uni(cur, k1, unigrams, total) + _contrib_uni(cur, k2, unigrams, total)
-
-                    new_bg = 0.0
-                    for bg in affected_bgs:
-                        cnt = bigrams[bg]
-                        if _contrib_bg(cur, bg):
-                            new_bg += 2 * cnt
-
-                    new_tg = 0.0
-                    for tg in affected_tgs:
-                        cnt = trigrams[tg]
-                        if _contrib_tg(cur, tg):
-                            new_tg += 3 * cnt
-
-                    new_wd = 0.0
-                    for cw in affected_wds:
-                        cnt = word_counts[cw]
-                        wlen = len(cw)
-                        if _contrib_wd(cur, cw, wlen):
-                            new_wd += 4 * (wlen ** 1.5) * cnt
-
-                    delta = (new_uni - old_uni) + (new_bg - old_bg) + (new_tg - old_tg) + (new_wd - old_wd)
-
-                    if delta > 0:
-                        cs += delta
+                    if new_s > old_s:
+                        cs += new_s - old_s
                         improved = True
                     else:
                         cur[k1], cur[k2] = cur[k2], cur[k1]
@@ -294,7 +183,8 @@ def hill_climb(ct, km, precomputed_data, iters=10000, restarts=8, progress_callb
             bs = cs
             best = cur.copy()
 
-    return best, bs
+    return best
+
 
 def frequency_attack(ct: str, restarts: int = 10, progress_callback=None) -> dict:
     if progress_callback:
@@ -303,10 +193,15 @@ def frequency_attack(ct: str, restarts: int = 10, progress_callback=None) -> dic
     if progress_callback:
         progress_callback(1, restarts + 2, "Seeding initial key...")
     km = hint_seed(ct, init_key(ct))
-    km, best_score = hill_climb(ct, km, precomputed_data, iters=10000, restarts=restarts,
-                                progress_callback=lambda i, t, s: progress_callback(i + 2.0, float(t + 2), s) if progress_callback else None)
+    km = hill_climb(
+        km,
+        precomputed_data,
+        iters=10000,
+        restarts=restarts,
+        progress_callback=lambda i, t, s: progress_callback(i + 2.0, float(t + 2), s) if progress_callback else None,
+    )
     km = hint_seed(ct, km)
-    plaintext = apply_key(ct, km)
+    plaintext = substitute(ct, km)
 
     inv = {plain: cipher for cipher, plain in km.items()}
     key_str = "".join(inv.get(c, "?") for c in ALPHA)
@@ -314,7 +209,4 @@ def frequency_attack(ct: str, restarts: int = 10, progress_callback=None) -> dic
     if progress_callback:
         progress_callback(restarts + 2, restarts + 2, "Complete")
 
-    return {
-        "guessed_key": key_str,
-        "guessed_plaintext": plaintext,
-    }
+    return {"guessed_key": key_str, "guessed_plaintext": plaintext}

@@ -88,7 +88,7 @@ backend/
 │   │   ├── des.py      # DES routes
 │   │   ├── aes.py      # AES routes
 │   │   ├── rc5.py      # RC5 routes
-│   │   └── report.py   # Report & favicon routes
+│   │   └── report.py   # Report route
 │   ├── services/       # Cipher implementations
 │   │   ├── caesar/     # Caesar cipher (encrypt, decrypt, attack)
 │   │   ├── permute/    # Permutation cipher

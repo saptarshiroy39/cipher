@@ -1,28 +1,27 @@
-FROM python:3.13-slim
+FROM python:3.15-slim AS builder
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-  ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+WORKDIR /app
+COPY pyproject.toml uv.lock .
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+RUN uv sync --frozen --no-dev --no-install-project --no-cache
+
+FROM python:3.15-slim AS runtime
 
 ENV PORT=7860 \
   PYTHONUNBUFFERED=1 \
-  PYTHONDONTWRITEBYTECODE=1
+  PYTHONDONTWRITEBYTECODE=1 \
+  HOME=/home/user \
+  PATH=/opt/venv/bin:$PATH
 
 RUN useradd -m -u 1000 user
 WORKDIR /home/user/app
 
-COPY pyproject.toml .
-RUN uv pip install --no-cache --system -r pyproject.toml
-
-RUN chown -R user:user /home/user/app
+COPY --from=builder /opt/venv /opt/venv
+COPY --chown=user app app
 
 USER user
-ENV HOME=/home/user \
-  PATH=/home/user/.local/bin:$PATH
-
-COPY --chown=user app app
 
 EXPOSE ${PORT}
 

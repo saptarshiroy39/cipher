@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.config import APP_NAME, APP_VERSION, CORS_ORIGINS
+from app.config import settings
 from app.routes.aes import router as aes_router
 from app.routes.caesar import router as caesar_router
 from app.routes.des import router as des_router
@@ -15,13 +15,13 @@ from app.routes.report import router as report_router
 from app.routes.vigenere import router as vigenere_router
 
 app = FastAPI(
-    title=APP_NAME,
-    version=APP_VERSION,
+    title=settings.app_name,
+    version=settings.app_version,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -30,7 +30,7 @@ app.add_middleware(
 
 @app.get("/")
 async def root():
-    return {"name": APP_NAME, "version": APP_VERSION, "status": "OK"}
+    return {"name": settings.app_name, "version": settings.app_version, "status": "OK"}
 
 app.include_router(report_router)
 app.include_router(caesar_router)

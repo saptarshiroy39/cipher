@@ -1,8 +1,9 @@
 import secrets
 
-ALPHA = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+from app.services.permute._helper import ALPHA
+
 
 def generate_key() -> str:
-    shuffled = ALPHA.copy()
+    shuffled = list(ALPHA)
     secrets.SystemRandom().shuffle(shuffled)
     return "".join(shuffled)

@@ -1,18 +1,6 @@
-PLAIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+from app.services.permute._helper import ALPHA, substitute
+
 
 def decrypt(ciphertext: str, key: str) -> dict:
     key = key.upper()
-    dec = {key[i]: PLAIN[i] for i in range(26)}
-    result = ""
-    for ch in ciphertext:
-        if ch.isascii() and ch.isalpha():
-            if ch.isupper():
-                result += dec[ch]
-            else:
-                result += dec[ch.upper()].lower()
-        else:
-            result += ch
-    return {
-        "key": key,
-        "plaintext": result
-    }
+    return {"key": key, "plaintext": substitute(ciphertext, dict(zip(key, ALPHA)))}
