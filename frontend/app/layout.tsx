@@ -8,6 +8,7 @@ import { GeistSerif } from "geist/font/serif";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import { cn } from "@/lib/cn";
 
@@ -23,8 +24,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cipher.saptarshiroy.com"),
-  title: "Cipher",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Cipher",
+    template: "%s | Cipher",
+  },
   description:
     "A complete toolkit for Cryptography. Encrypt, Decrypt, Frequency Analysis Attack & Generate Report with ease.",
   applicationName: "Cipher",
@@ -90,10 +94,6 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
     apple: "/favicon.ico",
-  },
-
-  alternates: {
-    canonical: "https://cipher.saptarshiroy.com",
   },
 };
 

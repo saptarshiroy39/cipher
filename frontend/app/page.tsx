@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Github from "@thesvg/react/github";
 import FlickeringGrid from "@/components/FlickeringGrid";
@@ -6,10 +7,39 @@ import Header from "@/components/Header";
 import { Badge } from "@/components/ui/badge";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { SUPPORTED_CIPHERS } from "@/lib/cipher";
+import { SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+};
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Cipher",
+  url: SITE_URL,
+  applicationCategory: "SecurityApplication",
+  operatingSystem: "Any",
+  description:
+    "A minimal cryptography toolkit for classical ciphers, frequency analysis attacks, and modern block encryption.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  author: [
+    { "@type": "Person", name: "Saptarshi Roy", url: "https://saptarshiroy.com" },
+    { "@type": "Person", name: "Krishnendu Das", url: "https://itskdhere.com" },
+  ],
+};
 
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
       <FlickeringGrid />
       <div className="relative z-10 flex flex-1 flex-col">
         <Header />
@@ -33,7 +63,7 @@ export default function Home() {
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link href="/playground">
-              <InteractiveHoverButton>Open Playground</InteractiveHoverButton>
+              <InteractiveHoverButton>Playground</InteractiveHoverButton>
             </Link>
             <a
               href="https://github.com/saptarshiroy39/cipher"

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = "https://cipher.saptarshiroy.com";
+import { SITE_URL } from "@/lib/seo";
 
 const ROUTES = [
   { path: "", priority: 1.0 },

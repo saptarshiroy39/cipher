@@ -18,6 +18,15 @@ export default function Footer() {
           className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
         >
           SR
+        </a>{" "}
+        &{" "}
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://itskdhere.com"
+          className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+        >
+          KD
         </a>
         . All rights reserved.
       </p>

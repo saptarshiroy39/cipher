@@ -12,10 +12,14 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { SUPPORTED_CIPHERS } from "@/lib/cipher";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Playground | Cipher",
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Playground",
+  description:
+    "Choose a cryptography tool to encrypt, decrypt, run frequency analysis attacks, or generate comparison reports across 8 supported ciphers.",
+  path: "/playground",
+});
 
 const FEATURES = [
   {

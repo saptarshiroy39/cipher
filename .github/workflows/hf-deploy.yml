@@ -29,12 +29,14 @@ jobs:
           git clone https://$HF_USERNAME:$HF_TOKEN@huggingface.co/spaces/$HF_USERNAME/$HF_SPACE_NAME /tmp/hf_space
 
           cd /tmp/hf_space
-          find . -maxdepth 1 ! -name '.git' ! -name '.' -exec rm -rf {} +
+          find . -maxdepth 1 ! -name '.git' ! -name '.gitattributes' ! -name '.' -exec rm -rf {} +
 
           cd $GITHUB_WORKSPACE
           cp -r backend/. /tmp/hf_space/
 
           cd /tmp/hf_space
+          grep -qxF '*.ico filter=lfs diff=lfs merge=lfs -text' .gitattributes 2>/dev/null || echo '*.ico filter=lfs diff=lfs merge=lfs -text' >> .gitattributes
+          git lfs install --local
           git add .
 
           if ! git diff --staged --quiet; then
