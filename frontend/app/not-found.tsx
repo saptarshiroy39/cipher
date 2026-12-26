@@ -9,22 +9,19 @@ export default function NotFound() {
   return (
     <main
       id="main"
-      className="flex flex-col items-center justify-center gap-12 min-h-screen p-4 text-center font-sans bg-sidebar"
+      className="flex flex-col items-center justify-center gap-12 min-h-screen p-4 text-center bg-background"
     >
       <div className="w-full max-w-xl py-6">
-        <MorphingText
-          texts={["404", "Not Found"]}
-          className="text-primary font-sans font-bold"
-        />
+        <MorphingText texts={["404", "Not Found"]} className="text-primary" />
       </div>
       <Button
         size="lg"
         variant="default"
-        className="mt-6 text-lg font-sans"
+        className="mt-6 text-sm md:text-base"
         asChild
       >
         <Link href="/">
-          <IconHome className="mr-2 size-5" />
+          <IconHome className="size-5" aria-hidden="true" />
           RETURN HOME
         </Link>
       </Button>

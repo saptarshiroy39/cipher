@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/cn";
+import { formatTextStats, getTextStats } from "@/lib/text-stats";
 
 export default function DirectTextInput({
   title,
@@ -19,21 +20,16 @@ export default function DirectTextInput({
   disabled?: boolean;
   className?: string;
 }) {
-  const charCount = useMemo(() => value.length, [value]);
-  const wordCount = useMemo(() => {
-    const trimmed = value.trim();
-    return trimmed ? trimmed.split(/\s+/).length : 0;
-  }, [value]);
+  const stats = useMemo(() => getTextStats(value), [value]);
 
   return (
     <div className={cn("flex flex-col gap-3 w-full", className)}>
-      <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
         <span className="text-xs font-semibold tracking-wide uppercase select-none leading-relaxed text-foreground">
           {title || "Text Input"}
         </span>
         <span className="select-none leading-relaxed">
-          {wordCount.toLocaleString()} words • {charCount.toLocaleString()}{" "}
-          chars
+          {formatTextStats(stats)}
         </span>
       </div>
 
@@ -42,7 +38,7 @@ export default function DirectTextInput({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         placeholder={placeholder}
-        className="h-[232px] min-h-[232px] resize-y bg-background font-mono text-sm"
+        className="h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] resize-y bg-card font-mono text-base md:text-sm"
       />
     </div>
   );

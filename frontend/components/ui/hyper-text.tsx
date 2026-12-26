@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, MotionProps } from "motion/react";
+import { useEffect, useState } from "react";
+import { motion, type MotionProps } from "motion/react";
 
 import { cn } from "@/lib/cn";
 
@@ -14,14 +14,8 @@ interface HyperTextProps extends MotionProps {
   className?: string;
   /** Duration of the animation in milliseconds */
   duration?: number;
-  /** Delay before animation starts in milliseconds */
-  delay?: number;
   /** Component to render as - defaults to div */
   as?: React.ElementType;
-  /** Whether to start animation when element comes into view */
-  startOnView?: boolean;
-  /** Whether to trigger animation on hover */
-  animateOnHover?: boolean;
   /** Custom character set for scramble effect. Defaults to uppercase alphabet */
   characterSet?: CharacterSet;
 }
@@ -36,10 +30,7 @@ export function HyperText({
   children,
   className,
   duration = 300,
-  delay = 0,
   as: Component = "div",
-  startOnView = false,
-  animateOnHover = true,
   characterSet = DEFAULT_CHARACTER_SET,
   ...props
 }: HyperTextProps) {
@@ -52,43 +43,13 @@ export function HyperText({
   const [displayText, setDisplayText] = useState<string[]>(() =>
     children.split(""),
   );
-  const [isAnimating, setIsAnimating] = useState(false);
-  const iterationCount = useRef(0);
-  const elementRef = useRef<HTMLDivElement>(null);
+  const [isAnimating, setIsAnimating] = useState(true);
 
   const handleAnimationTrigger = () => {
-    if (animateOnHover && !isAnimating) {
-      iterationCount.current = 0;
+    if (!isAnimating) {
       setIsAnimating(true);
     }
   };
-
-  useEffect(() => {
-    if (!startOnView) {
-      const startTimeout = setTimeout(() => {
-        setIsAnimating(true);
-      }, delay);
-      return () => clearTimeout(startTimeout);
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setTimeout(() => {
-            setIsAnimating(true);
-          }, delay);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: "-30% 0px -30% 0px" },
-    );
-
-    if (elementRef.current) {
-      observer.observe(elementRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [delay, startOnView]);
 
   useEffect(() => {
     if (!isAnimating) return;
@@ -102,7 +63,7 @@ export function HyperText({
 
       if (progress < 1) {
         // All letters scramble randomly for the full duration
-        setDisplayText(() =>
+        setDisplayText(
           children
             .split("")
             .map((letter) =>
@@ -126,18 +87,15 @@ export function HyperText({
 
   return (
     <MotionComponent
-      ref={elementRef}
       className={cn("overflow-hidden", className)}
       onMouseEnter={handleAnimationTrigger}
       {...props}
     >
-      <AnimatePresence>
-        {displayText.map((letter, index) => (
-          <motion.span key={index} className={cn(letter === " " ? "w-3" : "")}>
-            {letter}
-          </motion.span>
-        ))}
-      </AnimatePresence>
+      {displayText.map((letter, index) => (
+        <motion.span key={index} className={cn(letter === " " ? "w-3" : "")}>
+          {letter}
+        </motion.span>
+      ))}
     </MotionComponent>
   );
 }

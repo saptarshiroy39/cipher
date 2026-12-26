@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { formatBytes, useFileUpload } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/cn";
+import { formatTextStats, getTextStats } from "@/lib/text-stats";
 import {
   IconFilePlus,
   IconFileTypeTxt,
@@ -11,8 +12,7 @@ import {
 
 export type State = "idle" | "processing" | "done" | "error";
 
-export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MiB
-export const MAX_FILE_COUNT = 1;
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MiB
 
 export function truncateFilename(name: string): string {
   if (name.length <= 40) return name;
@@ -38,7 +38,7 @@ export default function FileSelector({
   onClearFilesReady?: (clearFiles: () => void) => void;
 }) {
   const [
-    { files, errors },
+    { files, isDragging, errors },
     {
       handleDragEnter,
       handleDragLeave,
@@ -49,9 +49,7 @@ export default function FileSelector({
       getInputProps,
     },
   ] = useFileUpload({
-    multiple: false,
     accept: "text/plain",
-    maxFiles: MAX_FILE_COUNT,
     maxSize: MAX_FILE_SIZE,
   });
 
@@ -75,10 +73,7 @@ export default function FileSelector({
       .text()
       .then((text) => {
         if (cancelled) return;
-        const chars = text.length;
-        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-        const lines = text.length > 0 ? text.split(/\r\n|\r|\n/).length : 0;
-        setFileStats({ chars, words, lines });
+        setFileStats(getTextStats(text));
       })
       .catch(() => {
         if (!cancelled) setFileStats(null);
@@ -94,6 +89,8 @@ export default function FileSelector({
     }
   }, [onClearFilesReady, clearFiles]);
 
+  const isLocked = state === "processing" || state === "done";
+
   return (
     <div className={cn("flex flex-col gap-3 w-full", className)}>
       <div className="flex items-center justify-between px-1">
@@ -107,33 +104,44 @@ export default function FileSelector({
           {...getInputProps()}
           className="sr-only"
           aria-label="Select file"
-          disabled={state !== "idle"}
+          disabled={isLocked}
         />
 
         {!selectedFile ? (
           <div
             role="button"
-            onClick={openFileDialog}
+            tabIndex={!isLocked ? 0 : -1}
+            aria-disabled={isLocked}
+            data-dragging={isDragging}
+            onClick={() => {
+              if (!isLocked) openFileDialog();
+            }}
+            onKeyDown={(e) => {
+              if (!isLocked && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                openFileDialog();
+              }
+            }}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-            className="flex h-[232px] min-h-[232px] w-full flex-col items-center justify-center rounded-lg border border-dashed border-input p-6 transition-colors hover:cursor-cell hover:bg-accent/50 has-disabled:pointer-events-none has-disabled:opacity-50 has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50"
+            className="flex h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] w-full flex-col items-center justify-center rounded-lg border border-dashed border-input bg-card/50 p-6 transition-colors hover:cursor-cell hover:bg-accent/50 aria-disabled:pointer-events-none aria-disabled:opacity-50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none data-[dragging=true]:bg-accent/50"
           >
             <div className="flex flex-col items-center justify-center text-center">
               <div
-                className="mb-3 flex size-12 shrink-0 items-center justify-center border rounded-none bg-background"
+                className="mb-3 flex size-12 shrink-0 items-center justify-center border rounded-md bg-background"
                 aria-hidden="true"
               >
                 <IconFilePlus className="size-6 opacity-60" />
               </div>
-              <p className="mb-1 text-lg font-medium">
+              <p className="mb-1 font-serif text-lg sm:text-xl font-normal">
                 {titleText || "Add File"}
               </p>
               <p className="mb-2 text-sm text-muted-foreground">
                 Drag & Drop / Click to browse file
               </p>
-              <div className="flex flex-wrap justify-center gap-1 text-xs text-muted-foreground/70">
+              <div className="flex flex-wrap justify-center gap-1 text-xs text-muted-foreground">
                 <span>Only Text (.txt) file</span>
                 <span> • </span>
                 <span>Size up to 10 MB</span>
@@ -143,18 +151,18 @@ export default function FileSelector({
         ) : (
           <div
             role="region"
-            className="relative flex h-[232px] min-h-[232px] w-full flex-col items-center justify-center rounded-lg border border-input bg-card p-6 text-center"
+            className="relative flex h-[180px] min-h-[180px] md:h-[240px] md:min-h-[240px] w-full flex-col items-center justify-center rounded-lg border border-input bg-card p-6 text-center"
           >
             <div className="flex flex-col items-center justify-center text-center max-w-full px-4">
               <div
-                className="mb-3 flex size-12 shrink-0 items-center justify-center border rounded-none bg-background"
+                className="mb-3 flex size-12 shrink-0 items-center justify-center border rounded-md bg-background"
                 aria-hidden="true"
               >
                 <IconFileTypeTxt className="size-6 opacity-60" />
               </div>
 
               <p
-                className="mb-1 text-lg font-medium text-foreground max-w-[280px] sm:max-w-[360px] truncate"
+                className="mb-1 text-base sm:text-lg font-medium text-foreground max-w-full sm:max-w-sm truncate"
                 title={selectedFile.name}
               >
                 {truncateFilename(selectedFile.name)}
@@ -163,26 +171,22 @@ export default function FileSelector({
                 {formatBytes(selectedFile.size)}
               </p>
               {fileStats && (
-                <div className="flex flex-wrap justify-center gap-1 text-xs text-muted-foreground/70">
-                  <span>{fileStats.lines.toLocaleString()} lines</span>
-                  <span> • </span>
-                  <span>{fileStats.words.toLocaleString()} words</span>
-                  <span> • </span>
-                  <span>{fileStats.chars.toLocaleString()} chars</span>
-                </div>
+                <p className="text-xs text-muted-foreground">
+                  {formatTextStats(fileStats)}
+                </p>
               )}
             </div>
           </div>
         )}
 
         {errors.length > 0 && (
-          <div
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 text-xs text-destructive pointer-events-none"
+          <p
+            className="mt-2 flex items-center gap-1.5 px-1 text-xs text-destructive"
             role="alert"
           >
-            <IconAlertCircle className="size-3.5 shrink-0" />
+            <IconAlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
             <span>{errors[0]}</span>
-          </div>
+          </p>
         )}
       </div>
     </div>
