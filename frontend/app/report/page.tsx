@@ -1,20 +1,28 @@
 "use client";
 
 import axios from "axios";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { API_URL } from "@/lib/config";
 import { Button } from "@/components/ui/button";
+import type { GooeyNavItem } from "@/components/ui/gooey-nav";
 import { formatBytes } from "@/hooks/use-file-upload";
 import type { State } from "@/components/FileSelector";
-import ModeSelector, { type InputMode } from "@/components/ModeSelector";
+import FileSelector from "@/components/FileSelector";
 import DirectTextInput from "@/components/DirectTextInput";
-import FileSelector, { truncateFilename } from "@/components/FileSelector";
+import DownloadSummary, {
+  type SummaryMetric,
+} from "@/components/DownloadSummary";
 import ResultPreview from "@/components/ResultPreview";
+import WorkspaceToolbar from "@/components/WorkspaceToolbar";
+import ErrorBanner from "@/components/ErrorBanner";
+import { useInputMode } from "@/hooks/use-input-mode";
+import { createTextInputFile, type DownloadFile } from "@/lib/cipher";
 import {
   IconCheck,
   IconClock,
   IconDownload,
+  IconFileDescription,
   IconFileInfo,
   IconLoader,
   IconReload,
@@ -31,10 +39,7 @@ import {
 interface ReportStats {
   overallAccuracy: string;
   lengthDifference: string;
-  originalLength: string;
-  decryptedLength: string;
   alphabetAccuracy: string;
-  nonAlphaAccuracy: string;
   wordAccuracy: string;
   lineAccuracy: string;
   verdict: string;
@@ -51,10 +56,7 @@ function parseReportStats(reportText: string): ReportStats {
   return {
     overallAccuracy: get("Overall accuracy:"),
     lengthDifference: get("Length difference:"),
-    originalLength: get("Original File Length:"),
-    decryptedLength: get("Decrypted File Length:"),
     alphabetAccuracy: get("Alphabet accuracy:"),
-    nonAlphaAccuracy: get("Non-alpha accuracy:"),
     wordAccuracy: get("Word accuracy:"),
     lineAccuracy: get("Line accuracy:"),
     verdict: get("VERDICT:"),
@@ -63,71 +65,88 @@ function parseReportStats(reportText: string): ReportStats {
 
 export default function Report() {
   const [state, setState] = useState<State>("idle");
-  const [inputMode, setInputMode] = useState<InputMode>("file");
+  const [activeTab, setActiveTab] = useState(0);
   const [originalRawText, setOriginalRawText] = useState("");
   const [attackedRawText, setAttackedRawText] = useState("");
   const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [attackedFile, setAttackedFile] = useState<File | null>(null);
-  const [reportFile, setReportFile] = useState<{
-    url: string;
-    filename: string;
-    size: number;
-  } | null>(null);
+  const [reportFile, setReportFile] = useState<DownloadFile | null>(null);
   const [reportStats, setReportStats] = useState<ReportStats | null>(null);
   const [reportContent, setReportContent] = useState<string | null>(null);
   const [timeTaken, setTimeTaken] = useState<number | null>(null);
   const clearOriginalRef = useRef<(() => void) | null>(null);
   const clearAttackedRef = useRef<(() => void) | null>(null);
 
-  const handleOriginalFileChange = useCallback((file: File | null) => {
-    setOriginalFile(file);
+  useEffect(() => {
+    const url = reportFile?.url;
+    return () => {
+      if (url) window.URL.revokeObjectURL(url);
+    };
+  }, [reportFile]);
+
+  const isLocked = state === "processing" || state === "done";
+
+  const clearError = useCallback(() => {
+    setState((prev) => (prev === "error" ? "idle" : prev));
   }, []);
 
-  const handleModeChange = useCallback(
-    (newMode: InputMode) => {
-      if (state === "processing" || newMode === inputMode) return;
-      setInputMode(newMode);
-      clearOriginalRef.current?.();
-      clearAttackedRef.current?.();
-      setOriginalRawText("");
-      setAttackedRawText("");
-      setOriginalFile(null);
-      setAttackedFile(null);
-      if (state === "done" || state === "error") {
-        if (reportFile) window.URL.revokeObjectURL(reportFile.url);
-        setState("idle");
-        setReportFile(null);
-        setReportStats(null);
-        setReportContent(null);
-        setTimeTaken(null);
-      }
+  const handleOriginalFileChange = useCallback(
+    (file: File | null) => {
+      setOriginalFile(file);
+      clearError();
     },
-    [inputMode, state, reportFile],
+    [clearError],
   );
 
-  const handleOriginalTextChange = useCallback((text: string) => {
-    setOriginalRawText(text);
-    if (text.trim().length > 0) {
-      setOriginalFile(new File([text], "original.txt", { type: "text/plain" }));
-    } else {
-      setOriginalFile(null);
-    }
+  const handleAttackedFileChange = useCallback(
+    (file: File | null) => {
+      setAttackedFile(file);
+      clearError();
+    },
+    [clearError],
+  );
+
+  const clearInputs = useCallback(() => {
+    clearOriginalRef.current?.();
+    clearAttackedRef.current?.();
+    setOriginalRawText("");
+    setAttackedRawText("");
+    setOriginalFile(null);
+    setAttackedFile(null);
   }, []);
 
-  const handleAttackedTextChange = useCallback((text: string) => {
-    setAttackedRawText(text);
-    if (text.trim().length > 0) {
-      setAttackedFile(
-        new File([text], "recovered.txt", { type: "text/plain" }),
-      );
-    } else {
-      setAttackedFile(null);
-    }
+  const clearResult = useCallback(() => {
+    setState("idle");
+    setActiveTab(0);
+    setReportFile(null);
+    setReportStats(null);
+    setReportContent(null);
+    setTimeTaken(null);
   }, []);
 
-  const handleAttackedFileChange = useCallback((file: File | null) => {
-    setAttackedFile(file);
-  }, []);
+  const { inputMode, handleModeChange } = useInputMode(
+    state,
+    clearInputs,
+    clearResult,
+  );
+
+  const handleOriginalTextChange = useCallback(
+    (text: string) => {
+      setOriginalRawText(text);
+      setOriginalFile(createTextInputFile(text, "original.txt"));
+      clearError();
+    },
+    [clearError],
+  );
+
+  const handleAttackedTextChange = useCallback(
+    (text: string) => {
+      setAttackedRawText(text);
+      setAttackedFile(createTextInputFile(text, "recovered.txt"));
+      clearError();
+    },
+    [clearError],
+  );
 
   const handleSetClearOriginal = useCallback((clearFn: () => void) => {
     clearOriginalRef.current = clearFn;
@@ -138,32 +157,19 @@ export default function Report() {
   }, []);
 
   const handleClear = useCallback(() => {
-    if (reportFile) {
-      window.URL.revokeObjectURL(reportFile.url);
-    }
     clearOriginalRef.current?.();
     clearAttackedRef.current?.();
     setOriginalRawText("");
     setAttackedRawText("");
     setState("idle");
+    setActiveTab(0);
     setOriginalFile(null);
     setAttackedFile(null);
     setReportFile(null);
     setReportStats(null);
     setReportContent(null);
     setTimeTaken(null);
-  }, [reportFile]);
-
-  const handleDownload = () => {
-    if (!reportFile) return;
-
-    const link = document.createElement("a");
-    link.href = reportFile.url;
-    link.setAttribute("download", reportFile.filename);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
+  }, []);
 
   const handleGenerateReport = async () => {
     if (!originalFile || !attackedFile) return;
@@ -190,280 +196,216 @@ export default function Report() {
       )?.[1];
       const filename =
         headerFilename ||
-        `${originalFile.name.replace(/\.[^.]+$/, "")}_comparison_report.txt`;
+        `${originalFile.name.replace(/\.[^.]+$/, "")}_Report.txt`;
 
       const reportText = await blob.text();
       setReportContent(reportText);
-      const stats = parseReportStats(reportText);
-      setReportStats(stats);
-
-      setReportFile({ url, filename, size: blob.size });
-
-      const endTime = performance.now();
-      setTimeTaken((endTime - startTime) / 1000);
-
+      setReportStats(parseReportStats(reportText));
+      setReportFile({ url, filename, size: blob.size, label: "Report" });
+      setTimeTaken((performance.now() - startTime) / 1000);
       setState("done");
+      setActiveTab(2);
     } catch (error) {
       console.error("Report generation error:", error);
       setState("error");
     }
   };
 
+  const tabs: GooeyNavItem[] = [
+    { label: "REPORT", icon: <IconClipboardList aria-hidden="true" /> },
+    {
+      label: "OUTPUT",
+      icon: <IconFileDescription aria-hidden="true" />,
+      disabled: state !== "done" || !reportContent,
+    },
+    {
+      label: "DOWNLOAD",
+      icon: <IconDownload aria-hidden="true" />,
+      disabled: state !== "done" || !reportStats,
+    },
+  ];
+
+  const leftMetrics: SummaryMetric[] = reportStats
+    ? [
+        ...(reportFile
+          ? [
+              {
+                label: "FILE SIZE",
+                value: formatBytes(reportFile.size),
+                Icon: IconFileInfo,
+              },
+            ]
+          : []),
+        ...(timeTaken !== null
+          ? [
+              {
+                label: "TIME TAKEN",
+                value: `${timeTaken.toFixed(2)}s`,
+                Icon: IconClock,
+              },
+            ]
+          : []),
+        {
+          label: "VERDICT",
+          value: reportStats.verdict,
+          Icon: IconMessageReport,
+        },
+        {
+          label: "LENGTH DIFFERENCE",
+          value: reportStats.lengthDifference,
+          Icon: IconRuler2,
+        },
+      ]
+    : [];
+
+  const rightMetrics: SummaryMetric[] = reportStats
+    ? [
+        {
+          label: "OVERALL ACCURACY",
+          value: reportStats.overallAccuracy,
+          Icon: IconPercentage,
+        },
+        {
+          label: "LINE ACCURACY",
+          value: reportStats.lineAccuracy,
+          Icon: IconLineHeight,
+        },
+        {
+          label: "WORD ACCURACY",
+          value: reportStats.wordAccuracy,
+          Icon: IconAbc,
+        },
+        {
+          label: "ALPHABET ACCURACY",
+          value: reportStats.alphabetAccuracy,
+          Icon: IconLetterCase,
+        },
+      ]
+    : [];
+
   return (
     <>
-      <Header backButton animation titleText="COMPARISON REPORT" />
-      <main className="flex flex-col justify-center items-center gap-4 md:gap-5 p-4 md:p-6 w-full">
-        <ModeSelector
-          mode={inputMode}
+      <Header backButton animation titleText="COMPARISON" />
+      <main className="flex flex-col gap-6 md:gap-8 px-4 sm:px-6 pt-4 pb-10 w-full max-w-6xl mx-auto">
+        <WorkspaceToolbar
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          inputMode={inputMode}
           onModeChange={handleModeChange}
-          disabled={state === "processing"}
-          className="max-w-6xl"
+          modeDisabled={state === "processing"}
         />
 
-        <div className="flex flex-col justify-between items-center gap-6 p-4 md:p-6 w-full max-w-6xl bg-card border rounded-lg">
-          <div className="flex flex-col md:flex-row justify-between items-start gap-6 md:gap-10 w-full">
-            {inputMode === "file" ? (
-              <>
-                <FileSelector
-                  titleText="Add Original File"
-                  label="Original"
-                  setFile={handleOriginalFileChange}
-                  state={state}
-                  className="w-full"
-                  onClearFilesReady={handleSetClearOriginal}
-                />
-                <FileSelector
-                  titleText="Add Recovered File"
-                  label="Recovered"
-                  setFile={handleAttackedFileChange}
-                  state={state}
-                  className="w-full"
-                  onClearFilesReady={handleSetClearAttacked}
-                />
-              </>
-            ) : (
-              <>
-                <DirectTextInput
-                  title="Original"
-                  value={originalRawText}
-                  onChange={handleOriginalTextChange}
-                  placeholder="Type or paste original text..."
-                  disabled={state !== "idle"}
-                />
-                <DirectTextInput
-                  title="Recovered"
-                  value={attackedRawText}
-                  onChange={handleAttackedTextChange}
-                  placeholder="Type or paste recovered text..."
-                  disabled={state !== "idle"}
-                />
-              </>
-            )}
-          </div>
-
-          <div className="grid grid-cols-5 gap-2 w-full mt-2">
-            <Button
-              className="col-span-3 w-full leading-none"
-              disabled={state !== "idle" || !originalFile || !attackedFile}
-              onClick={handleGenerateReport}
-            >
-              {state === "processing" ? (
+        {activeTab === 0 && (
+          <div className="flex flex-col gap-8 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 w-full items-start">
+              {inputMode === "file" ? (
                 <>
-                  <IconLoader
-                    className="size-4 animate-spin"
-                    aria-hidden="true"
+                  <FileSelector
+                    titleText="Add Original File"
+                    label="ORIGINAL"
+                    setFile={handleOriginalFileChange}
+                    state={state}
+                    className="w-full"
+                    onClearFilesReady={handleSetClearOriginal}
                   />
-                  GENERATING...
-                </>
-              ) : state === "done" ? (
-                <>
-                  <IconCheck className="size-4" aria-hidden="true" />
-                  GENERATED
-                </>
-              ) : state === "error" ? (
-                <>
-                  <IconX className="size-4" aria-hidden="true" />
-                  FAILED
+                  <FileSelector
+                    titleText="Add Recovered File"
+                    label="RECOVERED"
+                    setFile={handleAttackedFileChange}
+                    state={state}
+                    className="w-full"
+                    onClearFilesReady={handleSetClearAttacked}
+                  />
                 </>
               ) : (
                 <>
-                  <IconClipboardList className="size-4" aria-hidden="true" />
-                  GENERATE REPORT
+                  <DirectTextInput
+                    title="ORIGINAL"
+                    value={originalRawText}
+                    onChange={handleOriginalTextChange}
+                    placeholder="Type or paste original text..."
+                    disabled={isLocked}
+                  />
+                  <DirectTextInput
+                    title="RECOVERED"
+                    value={attackedRawText}
+                    onChange={handleAttackedTextChange}
+                    placeholder="Type or paste recovered text..."
+                    disabled={isLocked}
+                  />
                 </>
               )}
-            </Button>
-            <Button
-              className="col-span-2 w-full leading-none"
-              variant="destructive"
-              disabled={state === "processing"}
-              onClick={handleClear}
-            >
-              <IconReload className="size-4" aria-hidden="true" />
-              RESET
-            </Button>
-          </div>
-        </div>
-
-        {state === "done" && reportStats && (
-          <>
-            {reportContent && (
-              <div className="flex flex-col justify-between items-center gap-6 p-4 md:p-6 w-full max-w-6xl bg-card border rounded-lg">
-                <ResultPreview
-                  title="COMPARISON REPORT"
-                  content={reportContent}
-                />
-              </div>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full p-4 md:p-6 max-w-6xl bg-card border rounded-lg">
-              <div className="flex flex-col justify-center items-start gap-4 text-xs w-full">
-                {reportFile && (
-                  <div className="flex items-center gap-1.5 leading-none">
-                    <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                      <IconFileInfo
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      FILE SIZE:
-                    </span>
-                    <span className="font-mono text-muted-foreground">
-                      {formatBytes(reportFile.size)}
-                    </span>
-                  </div>
-                )}
-                {timeTaken !== null && (
-                  <div className="flex items-center gap-1.5 leading-none">
-                    <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                      <IconClock
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      TIME TAKEN:
-                    </span>
-                    <span className="font-mono text-muted-foreground">
-                      {timeTaken.toFixed(2)}s
-                    </span>
-                  </div>
-                )}
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                    <IconMessageReport
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    VERDICT:
-                  </span>
-                  <span className="font-mono text-muted-foreground font-semibold">
-                    {reportStats.verdict}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                    <IconRuler2
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    LENGTH DIFFERENCE:
-                  </span>
-                  <span className="font-mono text-muted-foreground">
-                    {reportStats.lengthDifference}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-center items-start gap-4 text-xs w-full">
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                    <IconPercentage
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    OVERALL ACCURACY:
-                  </span>
-                  <span className="font-mono text-muted-foreground">
-                    {reportStats.overallAccuracy}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                    <IconLineHeight
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    LINE ACCURACY:
-                  </span>
-                  <span className="font-mono text-muted-foreground">
-                    {reportStats.lineAccuracy}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                    <IconAbc className="size-4 shrink-0" aria-hidden="true" />
-                    WORD ACCURACY:
-                  </span>
-                  <span className="font-mono text-muted-foreground">
-                    {reportStats.wordAccuracy}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 leading-none">
-                  <span className="flex items-center gap-1.5 font-semibold tracking-wide uppercase select-none text-foreground">
-                    <IconLetterCase
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    ALPHABET ACCURACY:
-                  </span>
-                  <span className="font-mono text-muted-foreground">
-                    {reportStats.alphabetAccuracy}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-center items-center gap-6 md:gap-8">
-                <Button
-                  title={reportFile?.filename || "N/A"}
-                  className="w-full leading-none"
-                  variant="outline"
-                  onClick={handleDownload}
-                >
-                  <IconDownload
-                    className="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">
-                    {reportFile?.filename
-                      ? truncateFilename(reportFile.filename)
-                      : "N/A"}
-                  </span>
-                </Button>
-
-                <Button
-                  className="text-destructive hover:text-destructive/80 w-full leading-none"
-                  variant="outline"
-                  onClick={handleClear}
-                >
-                  <IconReload className="size-4" aria-hidden="true" />
-                  GENERATE AGAIN
-                </Button>
-              </div>
             </div>
-          </>
+
+            {state === "error" && (
+              <ErrorBanner
+                message="An error occurred while generating the report. Please check your files and try again."
+                onRetry={() => setState("idle")}
+              />
+            )}
+
+            <div className="grid grid-cols-2 gap-4 w-full">
+              <Button
+                type="button"
+                className="w-full leading-none"
+                disabled={state !== "idle" || !originalFile || !attackedFile}
+                onClick={handleGenerateReport}
+              >
+                {state === "processing" ? (
+                  <>
+                    <IconLoader
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                    COMPARING...
+                  </>
+                ) : state === "done" ? (
+                  <>
+                    <IconCheck className="size-4" aria-hidden="true" />
+                    GENERATED
+                  </>
+                ) : state === "error" ? (
+                  <>
+                    <IconX className="size-4" aria-hidden="true" />
+                    FAILED
+                  </>
+                ) : (
+                  <>
+                    <IconClipboardList className="size-4" aria-hidden="true" />
+                    COMPARE
+                  </>
+                )}
+              </Button>
+              <Button
+                type="button"
+                className="w-full leading-none"
+                variant="destructive"
+                disabled={state === "processing"}
+                onClick={handleClear}
+              >
+                <IconReload className="size-4" aria-hidden="true" />
+                RESET
+              </Button>
+            </div>
+          </div>
         )}
 
-        {state === "error" && (
-          <div className="flex flex-col justify-between items-center gap-4 p-4 md:p-6 w-full max-w-6xl bg-card border rounded-lg">
-            <p className="text-destructive text-sm">
-              An error occurred while generating the report. Please check your
-              files and try again.
-            </p>
+        {activeTab === 1 && reportContent && (
+          <ResultPreview
+            title="COMPARISON REPORT"
+            content={reportContent}
+            defaultWrap={false}
+          />
+        )}
 
-            <Button
-              className="w-full"
-              variant="outline"
-              onClick={() => setState("idle")}
-            >
-              TRY AGAIN
-            </Button>
-          </div>
+        {activeTab === 2 && reportStats && (
+          <DownloadSummary
+            metricColumns={[leftMetrics, rightMetrics]}
+            downloadFiles={reportFile ? [reportFile] : []}
+            resetLabel="GENERATE AGAIN"
+            onReset={handleClear}
+          />
         )}
       </main>
     </>

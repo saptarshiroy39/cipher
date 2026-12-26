@@ -30,15 +30,15 @@ export default function Home() {
         "Unlock encrypted text with your key. Recover the original message.",
     },
     {
-      title: "FREQUENCY ANALYSIS ATTACK",
+      title: "ATTACK",
       buttonText: "ATTACK",
       href: "/attack",
       description:
-        "Analyze ciphertext patterns automatically. Reveal likely letter substitutions.",
+        "Run a Frequency Analysis Attack on ciphertext patterns. Reveal likely key substitutions.",
     },
     {
-      title: "COMPARISON REPORT",
-      buttonText: "GENERATE",
+      title: "COMPARISON",
+      buttonText: "COMPARE",
       href: "/report",
       description:
         "Compile insights into a clean summary. Export a ready-to-submit report.",
@@ -48,12 +48,12 @@ export default function Home() {
   return (
     <>
       <Header animation />
-      <main className="flex flex-col justify-evenly items-center gap-8 p-6 min-h-[calc(100vh-9rem)] w-full">
+      <main className="flex flex-col justify-evenly items-center gap-6 md:gap-8 px-4 sm:px-6 py-4 md:py-6 min-h-[calc(100vh-9rem)] w-full">
         <div className="flex flex-col justify-center items-center gap-4 text-center max-w-6xl">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight leading-tight">
             A complete toolkit for Cryptography
           </h1>
-          <h2 className="flex flex-wrap justify-center items-center gap-2 font-semibold">
+          <h2 className="flex flex-wrap justify-center items-center gap-2 text-xs sm:text-sm font-semibold">
             <span>Supported Ciphers:</span>
             {[
               "Caesar",
@@ -71,7 +71,7 @@ export default function Home() {
                 )}
                 <Badge
                   variant="secondary"
-                  className="text-sm border-gray-500 rounded-none text-primary bg-card"
+                  className="text-xs font-medium border-border rounded-sm px-2 py-0.5 text-primary bg-card"
                 >
                   {cipher}
                 </Badge>
@@ -93,7 +93,11 @@ export default function Home() {
                 </CardDescription>
               </CardHeader>
               <CardFooter>
-                <Button variant="default" asChild className="w-full">
+                <Button
+                  variant="default"
+                  asChild
+                  className="w-full text-sm font-semibold tracking-wider"
+                >
                   <Link href={feature.href}>{feature.buttonText}</Link>
                 </Button>
               </CardFooter>

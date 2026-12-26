@@ -14,7 +14,7 @@ export default function Figlet() {
 
     console.log(
       `%c${figletText}\n`,
-      "color: oklch(0.457 0.24 277.023); font-family: monospace; white-space: pre; line-height: normal;",
+      "color: oklch(0.585 0.233 277.117); font-family: monospace; white-space: pre; line-height: normal;",
     );
   }, []);
 
