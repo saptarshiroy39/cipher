@@ -170,7 +170,7 @@ function NavLabel({
       data-active={isActive}
       aria-current={isActive || undefined}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap font-medium [&_svg]:block [&_svg]:shrink-0",
+        "font-sans inline-flex items-center justify-center whitespace-nowrap font-semibold [&_svg]:block [&_svg]:shrink-0",
         disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer",
         isActive ? FADE_IN : FADE_OUT,
         LABEL_CLASS,

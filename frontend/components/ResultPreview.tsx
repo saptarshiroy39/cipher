@@ -45,10 +45,10 @@ export default function ResultPreview({
     <div className={cn("flex flex-col gap-3 w-full", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 w-full px-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-xs font-semibold tracking-wide uppercase select-none leading-relaxed text-foreground">
+          <span className="font-sans text-xs font-semibold tracking-wide uppercase leading-relaxed text-foreground">
             {title}
           </span>
-          <span className="text-xs text-muted-foreground select-none leading-relaxed">
+          <span className="text-xs text-muted-foreground leading-relaxed">
             {formatTextStats(stats)}
           </span>
         </div>

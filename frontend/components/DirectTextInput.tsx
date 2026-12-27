@@ -25,10 +25,10 @@ export default function DirectTextInput({
   return (
     <div className={cn("flex flex-col gap-3 w-full", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
-        <span className="text-xs font-semibold tracking-wide uppercase select-none leading-relaxed text-foreground">
+        <span className="font-sans text-xs font-semibold tracking-wide uppercase leading-relaxed text-foreground">
           {title || "Text Input"}
         </span>
-        <span className="select-none leading-relaxed">
+        <span className="leading-relaxed">
           {formatTextStats(stats)}
         </span>
       </div>

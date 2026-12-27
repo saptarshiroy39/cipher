@@ -39,7 +39,7 @@ function MetricRow({
         className,
       )}
     >
-      <span className="flex items-center gap-2 text-xs font-semibold tracking-wide uppercase select-none text-muted-foreground">
+      <span className="font-sans flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-muted-foreground">
         <Icon className="size-4 shrink-0 text-foreground" aria-hidden="true" />
         {label}
       </span>
