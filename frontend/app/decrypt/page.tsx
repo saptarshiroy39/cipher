@@ -232,7 +232,7 @@ export default function Decrypt() {
 
   return (
     <>
-      <Header backButton animation titleText="DECRYPT" />
+      <Header backButton animation titleText="DECRYPTION" />
       <main className="flex flex-col gap-6 md:gap-8 px-4 sm:px-6 pt-4 pb-10 w-full max-w-6xl mx-auto">
         <WorkspaceToolbar
           tabs={tabs}

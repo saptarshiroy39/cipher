@@ -54,7 +54,7 @@ export default function Home() {
             A complete toolkit for Cryptography
           </h1>
           <h2 className="flex flex-wrap justify-center items-center gap-2 text-xs sm:text-sm font-semibold">
-            <span>Supported Ciphers:</span>
+            <span className="font-sans">Supported Ciphers:</span>
             {[
               "Caesar",
               "Permutation",

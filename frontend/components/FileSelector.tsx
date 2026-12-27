@@ -94,7 +94,7 @@ export default function FileSelector({
   return (
     <div className={cn("flex flex-col gap-3 w-full", className)}>
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-semibold tracking-wide uppercase select-none leading-relaxed text-foreground">
+        <span className="font-sans text-xs font-semibold tracking-wide uppercase leading-relaxed text-foreground">
           {label}
         </span>
       </div>
