@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -809,11 +809,11 @@ wheels = [
 
 [[package]]
 name = "sizelib"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/16/54/ca55632ae175c7d68acfe6c042cc4e82a19f3eb52ab42361758eca6f8a66/sizelib-0.4.0.tar.gz", hash = "sha256:8c64d0cbeb6950c25534c8aacba9a8bdb5ab5fd4f9d767079f7401bcd98a5c72", size = 9927, upload-time = "2026-09-03T03:40:12.611Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/b2/5b23d73e1c471592ba6ee446203e2fa32579f314e66c78c8e95ef9a05b1e/sizelib-0.4.1.tar.gz", hash = "sha256:05d881d02dd65e329bf769550316bae636826e8dec934f8b589cee148915278b", size = 9498, upload-time = "2026-12-15T06:55:38.64Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/48/29/7d680de659d6749a09cb5493d4499406a88a30847c17d54823721201eeac/sizelib-0.4.0-py3-none-any.whl", hash = "sha256:b62f37aaeaf20662d19bcc6d8c922ae49d68e16fe3449d93a8316ecdc950fa35", size = 8293, upload-time = "2026-09-03T03:40:11.462Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/95/cb9afd52ac54624cf5d8a692cdb9ba3f38255948a0bd0e69949367c8b0fc/sizelib-0.4.1-py3-none-any.whl", hash = "sha256:cb8369c1896ef53ee2476955820189da80ee26dd1d1e21828792066fa6411b17", size = 8356, upload-time = "2026-12-15T06:55:37.348Z" },
 ]
 
 [[package]]
